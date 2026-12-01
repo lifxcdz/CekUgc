@@ -1,52 +1,71 @@
-// Detail satu item (deskripsi, tanggal, terjual, sisa stok) lewat API economy Roblox
-const TYPES = {
-  2: "T-Shirt", 8: "Topi", 11: "Kaos", 12: "Celana", 17: "Kepala", 18: "Wajah",
-  19: "Gear", 41: "Aksesori Rambut", 42: "Aksesori Wajah", 43: "Aksesori Leher",
-  44: "Aksesori Bahu", 45: "Aksesori Depan", 46: "Aksesori Punggung",
-  47: "Aksesori Pinggang", 61: "Emote", 64: "T-Shirt Aksesori", 65: "Kaos Aksesori",
-  66: "Celana Aksesori", 67: "Jaket", 68: "Sweater", 69: "Celana Pendek",
-  70: "Sepatu Kiri", 71: "Sepatu Kanan", 72: "Rok/Dress",
-};
+// Proxy ke API katalog Roblox (menghindari CORS) + filter Limited/UGC + thumbnail
+const LIMITED = ["Limited", "LimitedUnique", "Collectible"];
 
 module.exports = async function handler(req, res) {
-  const id = String(req.query.id || "").replace(/\D/g, "").slice(0, 15);
-  if (!id) return res.status(400).json({ error: "ID tidak valid" });
+  const { mode = "new", keyword = "", cursor = "" } = req.query;
 
   try {
-    const r = await fetch(`https://economy.roblox.com/v2/assets/${id}/details`, {
-      headers: { Accept: "application/json" },
+    const params = new URLSearchParams({
+      SortType: "3",
+      Limit: mode === "new" ? "30" : "120",
+      IncludeNotForSale: "true",
     });
+    if (keyword) params.set("Keyword", String(keyword).slice(0, 60));
+    if (cursor) params.set("Cursor", String(cursor));
+
+    const r = await fetch(
+      "https://catalog.roblox.com/v1/search/items/details?" + params,
+      { headers: { Accept: "application/json" } }
+    );
     if (!r.ok) throw new Error("Roblox API status " + r.status);
-    const d = await r.json();
+    const json = await r.json();
+    let items = json.data || [];
 
-    let thumb = null;
-    try {
-      const t = await fetch(
-        `https://thumbnails.roblox.com/v1/assets?assetIds=${id}&size=420x420&format=Png&isCircular=false`
+    if (mode === "limited") {
+      items = items.filter((i) =>
+        (i.itemRestrictions || []).some((x) => LIMITED.includes(x))
       );
-      if (t.ok) thumb = ((await t.json()).data || [])[0]?.imageUrl || null;
-    } catch (e) {}
+    } else if (mode === "ugc") {
+      items = items.filter((i) => i.creatorTargetId !== 1);
+    }
 
-    res.setHeader("Cache-Control", "s-maxage=60, stale-while-revalidate=120");
-    res.status(200).json({
-      id: d.AssetId || Number(id),
-      name: d.Name,
-      description: d.Description || "",
-      type: TYPES[d.AssetTypeId] || "Item",
-      creator: d.Creator?.Name || "-",
-      creatorId: d.Creator?.CreatorTargetId ?? d.Creator?.Id ?? null,
-      creatorType: d.Creator?.CreatorType || null,
-      verified: !!d.Creator?.HasVerifiedBadge,
-      price: d.PriceInRobux ?? null,
-      forSale: !!d.IsForSale,
-      limited: !!d.IsLimited,
-      limitedUnique: !!d.IsLimitedUnique,
-      remaining: d.Remaining ?? null,
-      sales: d.Sales ?? null,
-      created: d.Created || null,
-      updated: d.Updated || null,
-      thumb,
+    items.sort((a, b) => {
+      const ta = Date.parse(a.itemCreatedUtc || 0) || 0;
+      const tb = Date.parse(b.itemCreatedUtc || 0) || 0;
+      return tb - ta;
     });
+    items = items.slice(0, 48);
+
+    const thumbs = {};
+    if (items.length) {
+      const ids = items.map((i) => i.id).join(",");
+      const t = await fetch(
+        `https://thumbnails.roblox.com/v1/assets?assetIds=${ids}&size=250x250&format=Png&isCircular=false`
+      );
+      if (t.ok) {
+        const tj = await t.json();
+        (tj.data || []).forEach((d) => (thumbs[d.targetId] = d.imageUrl));
+      }
+    }
+
+    const out = items.map((i) => ({
+      id: i.id,
+      name: i.name,
+      creator: i.creatorName,
+      creatorId: i.creatorTargetId,
+      verified: !!i.creatorHasVerifiedBadge,
+      price: i.price ?? null,
+      lowestPrice: i.lowestPrice ?? null,
+      priceStatus: i.priceStatus || null,
+      restrictions: i.itemRestrictions || [],
+      stock: i.unitsAvailableForConsumption ?? null,
+      total: i.totalQuantity ?? null,
+      created: i.itemCreatedUtc || null,
+      thumb: thumbs[i.id] || null,
+    }));
+
+    res.setHeader("Cache-Control", "s-maxage=30, stale-while-revalidate=60");
+    res.status(200).json({ items: out, next: json.nextPageCursor || null });
   } catch (e) {
     res.status(502).json({ error: String(e.message || e) });
   }
