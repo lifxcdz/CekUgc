@@ -8,7 +8,7 @@
 <style>
   :root{
     --bg:#0e1118; --panel:#161b26; --panel2:#1d2433; --line:#262e41;
-    --text:#e8ecf4; --muted:#8b95ab; --accent:#2dd4a7; --accent2:#f5b942; --red:#ff5d6c;
+    --text:#e8ecf4; --muted:#8b95ab; --accent:#2dd4a7;
   }
   *{box-sizing:border-box;margin:0}
   body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
@@ -16,28 +16,46 @@
   .bar{max-width:1200px;margin:auto;padding:12px 16px;display:flex;gap:12px;align-items:center}
   .logo{font-weight:800;font-size:20px;letter-spacing:-.5px;white-space:nowrap}
   .logo b{color:var(--accent)}
-  .search{flex:1;position:relative}
+  .search{flex:1}
   .search input{width:100%;background:var(--panel);border:1px solid var(--line);color:var(--text);padding:10px 14px;border-radius:10px;font-size:14px;outline:none}
   .search input:focus{border-color:var(--accent)}
   .tabs{max-width:1200px;margin:auto;padding:0 16px 12px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
   .tab{background:var(--panel);border:1px solid var(--line);color:var(--muted);padding:8px 16px;border-radius:999px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
   .tab.on{background:var(--accent);border-color:var(--accent);color:#06241c}
   main{max-width:1200px;margin:auto;padding:16px}
+
+  /* BANNER */
+  .hero{position:relative;overflow:hidden;border-radius:18px;padding:28px 22px;margin-bottom:18px;
+    background:radial-gradient(900px 300px at 100% 0,rgba(45,212,167,.35),transparent 60%),
+               radial-gradient(600px 300px at 0 100%,rgba(109,123,255,.30),transparent 60%),
+               linear-gradient(135deg,#171d2c,#10141f);
+    border:1px solid var(--line)}
+  .hero h1{font-size:clamp(22px,5vw,34px);font-weight:800;letter-spacing:-.8px;line-height:1.15;max-width:560px}
+  .hero h1 span{color:var(--accent)}
+  .hero p{color:var(--muted);font-size:14px;margin-top:8px;max-width:480px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+  .chip{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);padding:6px 12px;border-radius:999px;font-size:12px;font-weight:600}
+  .chip i{font-style:normal;color:var(--accent)}
+
   .meta{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;margin-bottom:14px}
   .live{display:inline-flex;align-items:center;gap:6px}
   .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:p 1.6s infinite}
   @keyframes p{50%{opacity:.3}}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
   @media(min-width:700px){.grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;text-decoration:none;color:inherit;display:flex;flex-direction:column;transition:.15s;position:relative}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;text-decoration:none;color:inherit;display:flex;flex-direction:column;transition:.15s;cursor:pointer}
   .card:hover{transform:translateY(-3px);border-color:var(--accent)}
   .img{aspect-ratio:1;background:var(--panel2);position:relative}
   .img img{width:100%;height:100%;object-fit:cover;display:block}
-  .badges{position:absolute;top:8px;left:8px;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
-  .b{font-size:10px;font-weight:800;padding:3px 8px;border-radius:6px;text-transform:uppercase;letter-spacing:.4px}
-  .b.new{background:var(--accent);color:#06241c}
-  .b.lim{background:var(--accent2);color:#2b1d00}
-  .b.ugc{background:#6d7bff;color:#fff}
+  .badges{position:absolute;top:8px;left:8px;display:flex;flex-direction:column;gap:5px;align-items:flex-start}
+  .b-new{font-size:10px;font-weight:800;padding:3px 8px;border-radius:6px;text-transform:uppercase;letter-spacing:.4px;background:var(--accent);color:#06241c}
+
+  /* Badge LIMITED / LIMITED U */
+  .lim{display:inline-flex;align-items:stretch;height:22px;font-weight:800;font-size:12px;letter-spacing:.3px;line-height:22px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
+  .lim .lg{background:#00b85c;color:#fff;padding:0 12px 0 9px;border-radius:4px 0 0 4px;clip-path:polygon(0 0,100% 0,calc(100% - 7px) 100%,0 100%);position:relative;z-index:2}
+  .lim .lu{background:#ffd500;color:#111;padding:0 9px 0 11px;margin-left:-6px;border-radius:0 4px 4px 0;clip-path:polygon(7px 0,100% 0,100% 100%,0 100%)}
+  .lim.big{height:30px;font-size:16px;line-height:30px}
+
   .body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
   .name{font-size:13px;font-weight:600;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:34px}
   .by{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -52,6 +70,28 @@
   .more{display:block;margin:24px auto;background:var(--panel);border:1px solid var(--line);color:var(--text);padding:12px 28px;border-radius:10px;font-weight:600;cursor:pointer}
   .more:hover{border-color:var(--accent)}
   footer{text-align:center;color:var(--muted);font-size:11px;padding:24px 16px 40px}
+
+  /* DETAIL */
+  .ov{position:fixed;inset:0;background:rgba(5,7,12,.75);backdrop-filter:blur(4px);z-index:50;display:none;align-items:flex-end;justify-content:center}
+  .ov.on{display:flex}
+  @media(min-width:700px){.ov{align-items:center}}
+  .sheet{background:var(--panel);border:1px solid var(--line);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0}
+  @media(min-width:700px){.sheet{border-radius:20px}}
+  .dh{position:relative;aspect-ratio:16/10;background:radial-gradient(circle at 50% 40%,#2a3350,#131827)}
+  .dh img{position:absolute;inset:0;margin:auto;height:92%;width:auto;max-width:92%;object-fit:contain}
+  .dh .lim{position:absolute;top:12px;left:12px}
+  .x{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(0,0,0,.5);color:#fff;font-size:18px;cursor:pointer}
+  .dbody{padding:18px}
+  .dbody h2{font-size:20px;line-height:1.25}
+  .dby{color:var(--muted);font-size:13px;margin-top:4px}
+  .dprice{font-size:26px;font-weight:800;color:var(--accent);margin:14px 0}
+  .dprice.off{color:var(--muted);font-size:16px}
+  .info{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+  .info div{background:var(--panel2);border-radius:10px;padding:10px 12px}
+  .info small{display:block;color:var(--muted);font-size:11px;margin-bottom:2px}
+  .info b{font-size:14px}
+  .desc{color:#c3cbdc;font-size:13px;line-height:1.55;white-space:pre-wrap;word-break:break-word;margin-bottom:18px}
+  .btn{display:block;text-align:center;background:var(--accent);color:#06241c;font-weight:800;padding:13px;border-radius:12px;text-decoration:none}
 </style>
 </head>
 <body>
@@ -68,6 +108,16 @@
 </header>
 
 <main>
+  <section class="hero">
+    <h1>Pantau item <span>Limited</span> & UGC yang baru rilis</h1>
+    <p>Item paling baru selalu muncul di paling atas. Data diperbarui otomatis setiap menit.</p>
+    <div class="chips">
+      <span class="chip">⚡ Update otomatis</span>
+      <span class="chip">🆕 Baru di paling atas</span>
+      <span class="chip">📊 <i id="hnew">0</i> item baru jam ini</span>
+    </div>
+  </section>
+
   <div class="meta">
     <span class="live"><span class="dot"></span><span id="status">Memuat...</span></span>
     <span id="count"></span>
@@ -77,16 +127,21 @@
   <button class="more" id="more" hidden>Muat lebih banyak</button>
 </main>
 
+<div class="ov" id="ov"><div class="sheet" id="sheet"></div></div>
+
 <footer>Situs fan-made, tidak berafiliasi dengan Roblox Corporation. Data diambil dari katalog publik.</footer>
 
 <script>
 const $ = s => document.querySelector(s);
 const grid = $("#grid"), msg = $("#msg"), moreBtn = $("#more");
-let mode = "new", keyword = "", cursor = null, timer, firstLoad = true;
+let mode = "new", keyword = "", cursor = null, firstLoad = true;
 let seen = new Set();
-try { seen = new Set(JSON.parse(localStorage.getItem("seen_" + mode) || "[]")); } catch(e){}
 let loaded = [];
-const NEW_WINDOW = 60 * 60 * 1000; // dianggap "baru" kalau dibuat < 1 jam
+const NEW_WINDOW = 60 * 60 * 1000;
+const LIM = ["Limited","LimitedUnique","Collectible"];
+
+function loadSeen(){ try { seen = new Set(JSON.parse(localStorage.getItem("seen_" + mode) || "[]")); } catch(e){ seen = new Set(); } }
+loadSeen();
 
 function ago(iso){
   if(!iso) return "";
@@ -97,9 +152,16 @@ function ago(iso){
   return Math.floor(s/86400) + " hari lalu";
 }
 function esc(t){ const d=document.createElement("div"); d.textContent=t??""; return d.innerHTML; }
+function fmtDate(iso){ return iso ? new Date(iso).toLocaleString("id-ID",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}) : "-"; }
+
+function limBadge(isU, isLim, big){
+  if (isU) return `<span class="lim ${big?"big":""}"><span class="lg">LIMITED</span><span class="lu">U</span></span>`;
+  if (isLim) return `<span class="lim ${big?"big":""}"><span class="lg" style="clip-path:none;border-radius:4px;padding:0 10px">LIMITED</span></span>`;
+  return "";
+}
 
 function priceText(i){
-  const lim = i.restrictions.some(r => ["Limited","LimitedUnique","Collectible"].includes(r));
+  const lim = i.restrictions.some(r => LIM.includes(r));
   if (lim && i.lowestPrice) return {t: "R$ " + i.lowestPrice.toLocaleString("id-ID"), off:false};
   if (i.price === 0) return {t:"Gratis", off:false};
   if (i.price) return {t: "R$ " + i.price.toLocaleString("id-ID"), off:false};
@@ -107,17 +169,17 @@ function priceText(i){
 }
 
 function card(i, isNewlySeen){
-  const lim = i.restrictions.some(r => ["Limited","LimitedUnique","Collectible"].includes(r));
+  const isU = i.restrictions.includes("LimitedUnique");
+  const isLim = i.restrictions.some(r => LIM.includes(r));
   const fresh = i.created && (Date.now() - Date.parse(i.created) < NEW_WINDOW);
   const p = priceText(i);
   const stock = (i.stock != null && i.total) ? `Stok ${i.stock}/${i.total}` : "";
-  return `<a class="card" href="https://www.roblox.com/catalog/${i.id}" target="_blank" rel="noopener">
+  return `<a class="card" data-id="${i.id}" href="https://www.roblox.com/catalog/${i.id}">
     <div class="img">
       ${i.thumb ? `<img loading="lazy" src="${i.thumb}" alt="">` : ""}
       <div class="badges">
-        ${(isNewlySeen || fresh) ? '<span class="b new">Baru</span>' : ""}
-        ${lim ? '<span class="b lim">Limited</span>' : ""}
-        ${i.creatorId !== 1 ? '<span class="b ugc">UGC</span>' : ""}
+        ${(isNewlySeen || fresh) ? '<span class="b-new">Baru</span>' : ""}
+        ${limBadge(isU, isLim)}
       </div>
     </div>
     <div class="body">
@@ -152,6 +214,7 @@ async function load(reset = true){
       j.items.forEach(i => seen.add(i.id));
       try { localStorage.setItem("seen_" + mode, JSON.stringify([...seen].slice(-400))); } catch(e){}
     }
+    $("#hnew").textContent = loaded.filter(i => i.created && Date.now() - Date.parse(i.created) < NEW_WINDOW).length;
     $("#count").textContent = loaded.length + " item";
     $("#status").textContent = "Update " + new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
     if (!loaded.length){ msg.textContent = "Tidak ada item ditemukan."; msg.hidden = false; }
@@ -165,11 +228,60 @@ async function load(reset = true){
   }
 }
 
+/* DETAIL */
+const ov = $("#ov"), sheet = $("#sheet");
+function closeDetail(){ ov.classList.remove("on"); document.body.style.overflow = ""; }
+ov.addEventListener("click", e => { if (e.target === ov) closeDetail(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeDetail(); });
+
+async function openDetail(id){
+  const base = loaded.find(x => String(x.id) === String(id));
+  ov.classList.add("on"); document.body.style.overflow = "hidden";
+  sheet.innerHTML = `<div class="dh">${base?.thumb ? `<img src="${base.thumb}" alt="">` : ""}<button class="x" onclick="closeDetail()">✕</button></div>
+    <div class="dbody"><h2>${esc(base?.name || "Memuat...")}</h2><div class="dby">Memuat detail...</div></div>`;
+  try {
+    const r = await fetch("/api/item?id=" + encodeURIComponent(id));
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || "Gagal");
+    const lim = d.limited || d.limitedUnique;
+    const priceTxt = d.forSale && d.price != null ? (d.price === 0 ? "Gratis" : "R$ " + d.price.toLocaleString("id-ID")) : (lim ? "Hanya via reseller" : "Tidak dijual");
+    const off = !(d.forSale && d.price != null);
+    const creatorLink = d.creatorId ? `https://www.roblox.com/${d.creatorType === "Group" ? "communities" : "users"}/${d.creatorId}/profile` : null;
+    sheet.innerHTML = `
+      <div class="dh">${d.thumb || base?.thumb ? `<img src="${d.thumb || base.thumb}" alt="">` : ""}
+        ${limBadge(d.limitedUnique, d.limited && !d.limitedUnique, true)}
+        <button class="x" onclick="closeDetail()">✕</button></div>
+      <div class="dbody">
+        <h2>${esc(d.name)}</h2>
+        <div class="dby">oleh ${creatorLink ? `<a style="color:var(--accent)" target="_blank" rel="noopener" href="${creatorLink}">${esc(d.creator)}</a>` : esc(d.creator)}${d.verified ? " ✔" : ""}</div>
+        <div class="dprice ${off ? "off" : ""}">${esc(priceTxt)}</div>
+        <div class="info">
+          <div><small>Tipe</small><b>${esc(d.type)}</b></div>
+          <div><small>Terjual</small><b>${d.sales != null ? d.sales.toLocaleString("id-ID") : "-"}</b></div>
+          <div><small>Dibuat</small><b>${fmtDate(d.created)}</b></div>
+          <div><small>Diperbarui</small><b>${fmtDate(d.updated)}</b></div>
+          ${d.remaining != null ? `<div><small>Sisa stok</small><b>${d.remaining.toLocaleString("id-ID")}</b></div>` : ""}
+          <div><small>ID item</small><b>${d.id}</b></div>
+        </div>
+        ${d.description ? `<div class="desc">${esc(d.description)}</div>` : ""}
+        <a class="btn" target="_blank" rel="noopener" href="https://www.roblox.com/catalog/${d.id}">Buka di Roblox</a>
+      </div>`;
+  } catch (e){
+    sheet.querySelector(".dby").textContent = "Gagal memuat detail: " + e.message;
+  }
+}
+grid.addEventListener("click", e => {
+  const c = e.target.closest(".card");
+  if (!c) return;
+  e.preventDefault();
+  openDetail(c.dataset.id);
+});
+
 document.querySelectorAll(".tab").forEach(t => t.onclick = () => {
   document.querySelectorAll(".tab").forEach(x => x.classList.remove("on"));
   t.classList.add("on");
-  mode = t.dataset.m; firstLoad = true;
-  try { seen = new Set(JSON.parse(localStorage.getItem("seen_" + mode) || "[]")); } catch(e){ seen = new Set(); }
+  mode = t.dataset.m;
+  loadSeen();
   firstLoad = seen.size === 0;
   load();
 });
@@ -179,8 +291,7 @@ moreBtn.onclick = () => load(false);
 
 firstLoad = seen.size === 0;
 load();
-// auto-refresh tiap 60 detik (hanya jika tidak sedang mencari)
-setInterval(() => { if (!keyword && !document.hidden) load(); }, 60000);
+setInterval(() => { if (!keyword && !document.hidden && !ov.classList.contains("on")) load(); }, 60000);
 </script>
 </body>
 </html>
