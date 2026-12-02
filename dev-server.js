@@ -42,6 +42,17 @@ http
       res.setHeader("Content-Type", "text/html; charset=utf-8");
       return res.end(fs.readFileSync(path.join(__dirname, "index.html")));
     }
+    // file statis di folder assets/ (di Vercel otomatis disajikan)
+    const am = u.pathname.match(/^\/assets\/([\w.-]+)$/);
+    if (am) {
+      const types = { ".css": "text/css", ".js": "text/javascript", ".png": "image/png", ".svg": "image/svg+xml", ".webp": "image/webp" };
+      const type = types[path.extname(am[1])];
+      try {
+        if (!type) throw 0;
+        res.setHeader("Content-Type", type + (type.startsWith("image/") ? "" : "; charset=utf-8"));
+        return res.end(fs.readFileSync(path.join(__dirname, "assets", am[1])));
+      } catch (e) { /* jatuh ke 404 */ }
+    }
     res.status(404).end("Not found");
   })
   .listen(PORT, "0.0.0.0", () => console.log("CekUGC jalan di http://localhost:" + PORT));
