@@ -1,0 +1,6 @@
+# rahasia & artefak lokal
+.env
+.env.*
+!.env.example
+node_modules/
+.vercel/

@@ -2,296 +2,1390 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>CekUGC - Cek Item Limited & UGC Terbaru</title>
-<meta name="description" content="Cek item limited dan UGC terbaru, yang baru rilis selalu di paling atas.">
+<meta name="description" content="Cek item Limited dan UGC terbaru di katalog Roblox, serta lihat item yang dipakai sebuah avatar lewat nickname.">
+<meta name="theme-color" content="#0e0e0e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230e0e0e'/%3E%3Crect x='17' y='17' width='30' height='30' rx='6' fill='none' stroke='%23f5f5f5' stroke-width='4'/%3E%3Crect x='26' y='26' width='12' height='12' rx='2' fill='%23f5f5f5'/%3E%3C/svg%3E">
+<script>
+  /* Terapkan tema sebelum render supaya tidak berkedip */
+  try { document.documentElement.dataset.theme = JSON.parse(localStorage.getItem("theme")) === "light" ? "light" : "dark"; }
+  catch (e) { document.documentElement.dataset.theme = "dark"; }
+</script>
 <style>
-  :root{
-    --bg:#0e1118; --panel:#161b26; --panel2:#1d2433; --line:#262e41;
-    --text:#e8ecf4; --muted:#8b95ab; --accent:#2dd4a7;
-  }
-  *{box-sizing:border-box;margin:0}
-  body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
-  header{position:sticky;top:0;z-index:10;background:rgba(14,17,24,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-  .bar{max-width:1200px;margin:auto;padding:12px 16px;display:flex;gap:12px;align-items:center}
-  .logo{font-weight:800;font-size:20px;letter-spacing:-.5px;white-space:nowrap}
-  .logo b{color:var(--accent)}
-  .search{flex:1}
-  .search input{width:100%;background:var(--panel);border:1px solid var(--line);color:var(--text);padding:10px 14px;border-radius:10px;font-size:14px;outline:none}
-  .search input:focus{border-color:var(--accent)}
-  .tabs{max-width:1200px;margin:auto;padding:0 16px 12px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
-  .tab{background:var(--panel);border:1px solid var(--line);color:var(--muted);padding:8px 16px;border-radius:999px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
-  .tab.on{background:var(--accent);border-color:var(--accent);color:#06241c}
-  main{max-width:1200px;margin:auto;padding:16px}
+/* ===== Token: hanya abu-abu netral (R=G=B). Tidak ada warna aksen. ===== */
+:root{
+  --bg:#0e0e0e; --bg2:#131313; --panel:#171717; --panel2:#1f1f1f;
+  --line:#2b2b2b; --line2:#474747;
+  --fg:#f5f5f5; --fg2:#b9b9b9; --mute:#7e7e7e; --inv:#0e0e0e;
+  --bga:rgba(14,14,14,.86); --shade:rgba(0,0,0,.72);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  color-scheme:dark;
+}
+[data-theme="light"]{
+  --bg:#f1f1f1; --bg2:#fafafa; --panel:#ffffff; --panel2:#efefef;
+  --line:#dadada; --line2:#a6a6a6;
+  --fg:#141414; --fg2:#4b4b4b; --mute:#797979; --inv:#ffffff;
+  --bga:rgba(241,241,241,.86); --shade:rgba(20,20,20,.46);
+  color-scheme:light;
+}
 
-  /* BANNER */
-  .hero{position:relative;overflow:hidden;border-radius:18px;padding:28px 22px;margin-bottom:18px;
-    background:radial-gradient(900px 300px at 100% 0,rgba(45,212,167,.35),transparent 60%),
-               radial-gradient(600px 300px at 0 100%,rgba(109,123,255,.30),transparent 60%),
-               linear-gradient(135deg,#171d2c,#10141f);
-    border:1px solid var(--line)}
-  .hero h1{font-size:clamp(22px,5vw,34px);font-weight:800;letter-spacing:-.8px;line-height:1.15;max-width:560px}
-  .hero h1 span{color:var(--accent)}
-  .hero p{color:var(--muted);font-size:14px;margin-top:8px;max-width:480px}
-  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
-  .chip{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);padding:6px 12px;border-radius:999px;font-size:12px;font-weight:600}
-  .chip i{font-style:normal;color:var(--accent)}
+/* ===== Dasar ===== */
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--fg);font:14px/1.5 var(--sans);min-height:100vh;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+a{color:inherit}
+:focus-visible{outline:1px solid var(--fg);outline-offset:2px}
+::selection{background:var(--fg);color:var(--inv)}
+[hidden]{display:none!important}
+.mono{font-family:var(--mono)}
+.ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.eyebrow{font:500 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
 
-  .meta{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;margin-bottom:14px}
-  .live{display:inline-flex;align-items:center;gap:6px}
-  .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:p 1.6s infinite}
-  @keyframes p{50%{opacity:.3}}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
-  @media(min-width:700px){.grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;text-decoration:none;color:inherit;display:flex;flex-direction:column;transition:.15s;cursor:pointer}
-  .card:hover{transform:translateY(-3px);border-color:var(--accent)}
-  .img{aspect-ratio:1;background:var(--panel2);position:relative}
-  .img img{width:100%;height:100%;object-fit:cover;display:block}
-  .badges{position:absolute;top:8px;left:8px;display:flex;flex-direction:column;gap:5px;align-items:flex-start}
-  .b-new{font-size:10px;font-weight:800;padding:3px 8px;border-radius:6px;text-transform:uppercase;letter-spacing:.4px;background:var(--accent);color:#06241c}
+/* ===== Loader: 3 titik bergelombang + spinner cincin ===== */
+.dots{display:inline-flex;align-items:center;gap:7px;height:22px}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--fg);animation:wave 1.15s ease-in-out infinite}
+.dots i:nth-child(2){animation-delay:.15s}
+.dots i:nth-child(3){animation-delay:.3s}
+@keyframes wave{0%,60%,100%{transform:translateY(0);opacity:.28}30%{transform:translateY(-7px);opacity:1}}
+.ring{display:inline-block;width:15px;height:15px;border:2px solid var(--line2);border-top-color:var(--fg);border-radius:50%;animation:rot .8s linear infinite;flex:none}
+@keyframes rot{to{transform:rotate(360deg)}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
-  /* Badge LIMITED / LIMITED U */
-  .lim{display:inline-flex;align-items:stretch;height:22px;font-weight:800;font-size:12px;letter-spacing:.3px;line-height:22px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
-  .lim .lg{background:#00b85c;color:#fff;padding:0 12px 0 9px;border-radius:4px 0 0 4px;clip-path:polygon(0 0,100% 0,calc(100% - 7px) 100%,0 100%);position:relative;z-index:2}
-  .lim .lu{background:#ffd500;color:#111;padding:0 9px 0 11px;margin-left:-6px;border-radius:0 4px 4px 0;clip-path:polygon(7px 0,100% 0,100% 100%,0 100%)}
-  .lim.big{height:30px;font-size:16px;line-height:30px}
+.splash{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;background:var(--bg);transition:opacity .35s ease,visibility .35s}
+.splash.off{opacity:0;visibility:hidden}
+.splash .brand{font-size:21px}
+.splash small{font:500 10.5px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
+.loadbox{display:flex;flex-direction:column;align-items:center;gap:16px;padding:76px 16px;color:var(--mute);font:500 11px var(--mono);letter-spacing:.14em;text-transform:uppercase}
 
-  .body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
-  .name{font-size:13px;font-weight:600;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:34px}
-  .by{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .row{display:flex;justify-content:space-between;align-items:center;margin-top:auto}
-  .price{font-weight:800;font-size:15px;color:var(--accent)}
-  .price.off{color:var(--muted);font-size:12px;font-weight:600}
-  .stock{font-size:11px;color:var(--muted)}
-  .age{font-size:11px;color:var(--muted)}
-  .skeleton{height:260px;border-radius:14px;background:linear-gradient(90deg,var(--panel),var(--panel2),var(--panel));background-size:200% 100%;animation:s 1.2s infinite}
-  @keyframes s{to{background-position:-200% 0}}
-  .msg{text-align:center;color:var(--muted);padding:60px 16px}
-  .more{display:block;margin:24px auto;background:var(--panel);border:1px solid var(--line);color:var(--text);padding:12px 28px;border-radius:10px;font-weight:600;cursor:pointer}
-  .more:hover{border-color:var(--accent)}
-  footer{text-align:center;color:var(--muted);font-size:11px;padding:24px 16px 40px}
+/* ===== Tata letak: sidebar + konten ===== */
+.app{display:grid;grid-template-columns:244px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px;padding:22px 14px 16px;background:var(--bg2);border-right:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;padding:2px 10px 14px;text-decoration:none;font-weight:600;font-size:16px;letter-spacing:.01em}
+.brand .wm span,.mlogo .wm span{font-weight:400;color:var(--fg2)}
+.mark{position:relative;width:18px;height:18px;border:1.5px solid var(--fg);border-radius:4px;flex:none}
+.mark::after{content:"";position:absolute;inset:3.5px;background:var(--fg);border-radius:1px}
+.nav{display:flex;flex-direction:column;gap:2px}
+.navlabel{font:500 10px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mute);padding:14px 10px 6px}
+.nav button{display:flex;align-items:center;gap:11px;width:100%;padding:9px 10px;border:1px solid transparent;border-radius:6px;background:none;color:var(--fg2);text-align:left;font-size:13.5px;transition:color .15s,background .15s,border-color .15s}
+.nav button:hover{color:var(--fg);background:var(--panel)}
+.nav button[aria-current="page"]{color:var(--fg);background:var(--panel2);border-color:var(--line2)}
+.nav .tn{margin-left:auto;font:500 11px var(--mono);color:var(--fg2);border:1px solid var(--line);border-radius:4px;padding:0 6px;line-height:18px}
+.side-foot{margin-top:auto;display:flex;flex-direction:column;gap:12px}
+.acct{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);text-align:left;transition:border-color .15s}
+.acct:hover{border-color:var(--line2)}
+.acct .at{display:flex;flex-direction:column;min-width:0;line-height:1.3}
+.acct b{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acct small{font:11px var(--mono);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pfp{display:grid;place-items:center;width:32px;height:32px;flex:none;border:1px solid var(--line2);border-radius:50%;background:var(--panel2);color:var(--fg2);font:600 13px var(--sans);overflow:hidden}
+.pfp img{width:100%;height:100%;object-fit:cover;display:block}
+.pfp.sm{width:26px;height:26px;font-size:11px}
+.pfp.lg{width:52px;height:52px;font-size:19px}
+.legal{font:10.5px/1.5 var(--mono);color:var(--mute);padding:0 4px}
 
-  /* DETAIL */
-  .ov{position:fixed;inset:0;background:rgba(5,7,12,.75);backdrop-filter:blur(4px);z-index:50;display:none;align-items:flex-end;justify-content:center}
-  .ov.on{display:flex}
-  @media(min-width:700px){.ov{align-items:center}}
-  .sheet{background:var(--panel);border:1px solid var(--line);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0}
-  @media(min-width:700px){.sheet{border-radius:20px}}
-  .dh{position:relative;aspect-ratio:16/10;background:radial-gradient(circle at 50% 40%,#2a3350,#131827)}
-  .dh img{position:absolute;inset:0;margin:auto;height:92%;width:auto;max-width:92%;object-fit:contain}
-  .dh .lim{position:absolute;top:12px;left:12px}
-  .x{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(0,0,0,.5);color:#fff;font-size:18px;cursor:pointer}
-  .dbody{padding:18px}
-  .dbody h2{font-size:20px;line-height:1.25}
-  .dby{color:var(--muted);font-size:13px;margin-top:4px}
-  .dprice{font-size:26px;font-weight:800;color:var(--accent);margin:14px 0}
-  .dprice.off{color:var(--muted);font-size:16px}
-  .info{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
-  .info div{background:var(--panel2);border-radius:10px;padding:10px 12px}
-  .info small{display:block;color:var(--muted);font-size:11px;margin-bottom:2px}
-  .info b{font-size:14px}
-  .desc{color:#c3cbdc;font-size:13px;line-height:1.55;white-space:pre-wrap;word-break:break-word;margin-bottom:18px}
-  .btn{display:block;text-align:center;background:var(--accent);color:#06241c;font-weight:800;padding:13px;border-radius:12px;text-decoration:none}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:12px 28px;background:var(--bga);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.mlogo{display:none;align-items:center;gap:9px;text-decoration:none;font-weight:600;font-size:16px;order:1}
+.search{position:relative;flex:1;max-width:460px}
+.search .ic{position:absolute;left:12px;top:50%;margin-top:-8px;width:16px;height:16px;color:var(--mute);pointer-events:none}
+.search input{width:100%;height:38px;padding:0 12px 0 36px;background:var(--panel);border:1px solid var(--line);border-radius:6px;outline:none;font-size:13.5px;-webkit-appearance:none;appearance:none;transition:border-color .15s}
+.search input::placeholder{color:var(--mute)}
+.search input:hover{border-color:var(--line2)}
+.search input:focus{border-color:var(--fg)}
+.tbs{margin-left:auto;display:flex;gap:8px}
+.ibtn{width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--fg2);transition:color .15s,border-color .15s,background .15s}
+.ibtn:hover{color:var(--fg);border-color:var(--line2)}
+.ibtn[aria-pressed="true"]{background:var(--fg);border-color:var(--fg);color:var(--inv)}
+.busy .ic{animation:rot .8s linear infinite}
+.acct-m{display:none}
+.crumb{display:none;font:500 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+body[data-page="avatar"] .crumb{display:block}
+body[data-page="avatar"] .search,body[data-page="avatar"] #rf{display:none}
+
+.wrap{max-width:1120px;margin:0 auto;padding:30px 28px 56px}
+
+/* ===== Tombol ===== */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:38px;padding:0 18px;border-radius:6px;border:1px solid var(--fg);background:var(--fg);color:var(--inv);font-weight:600;font-size:13.5px;text-decoration:none;white-space:nowrap;transition:opacity .15s,border-color .15s}
+.btn:hover{opacity:.86}
+.btn:disabled,.btn[aria-disabled="true"]{opacity:.32;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--fg);border-color:var(--line2);font-weight:500}
+.btn.ghost:hover{border-color:var(--fg);opacity:1}
+.btn.sm{height:30px;padding:0 12px;font-size:12.5px}
+.btn.block{display:flex;width:100%}
+.btn .ic{width:15px;height:15px}
+
+/* ===== Kepala halaman + statistik ===== */
+.pghead{margin-bottom:22px}
+.pghead .eyebrow{margin-bottom:10px}
+.pghead h1{font-size:clamp(23px,3.2vw,31px);font-weight:600;letter-spacing:-.02em;line-height:1.15}
+.pghead p{color:var(--fg2);margin-top:8px;max-width:560px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:8px;background:var(--panel);margin-bottom:16px}
+.stats>div{padding:12px 16px;border-left:1px solid var(--line);min-width:0}
+.stats>div:first-child{border-left:0}
+.stats small{display:block;font:500 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-bottom:5px}
+.stats b{display:block;font:600 19px/1.2 var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stats b.sm{font-size:13px;line-height:25px}
+.stats .sub{display:block;font:11px var(--mono);color:var(--mute);margin-top:2px;min-height:15px}
+
+.demo,.note{border:1px dashed var(--line2);border-radius:8px;padding:10px 14px;font-size:12.5px;color:var(--fg2);margin-bottom:16px;line-height:1.55}
+.demo b{color:var(--fg)}
+.demo code{font-family:var(--mono);font-size:12px;color:var(--fg)}
+.note{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.note.err{border-style:solid;border-color:var(--fg);color:var(--fg)}
+
+/* ===== Filter ===== */
+.tools{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel);margin-bottom:22px}
+.fld{display:flex;flex-direction:column;gap:6px;font:500 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.fld select,.fld input{height:34px;padding:0 10px;background:var(--bg);border:1px solid var(--line);border-radius:6px;outline:none;font:400 13px var(--sans);letter-spacing:0;text-transform:none;color:var(--fg);transition:border-color .15s}
+.fld select:hover,.fld input:hover{border-color:var(--line2)}
+.fld select:focus,.fld input:focus{border-color:var(--fg)}
+.fld input{width:106px}
+.tg{height:34px;padding:0 13px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--fg2);font-size:12.5px;white-space:nowrap;transition:border-color .15s,color .15s}
+.tg:hover{border-color:var(--line2);color:var(--fg)}
+.tg[aria-pressed="true"]{background:var(--fg);border-color:var(--fg);color:var(--inv);font-weight:600}
+.tg.plain{border-color:transparent;text-decoration:underline;text-underline-offset:3px}
+.tools .sp{flex:1}
+
+/* ===== Grid & kartu ===== */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:14px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}}
+.grid.sm{grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:12px}
+.card{position:relative;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden;transition:border-color .15s}
+.card:hover{border-color:var(--line2)}
+.clink{display:flex;flex-direction:column;flex:1;color:inherit;text-decoration:none;cursor:pointer}
+.img{position:relative;aspect-ratio:1;background:var(--panel2);border-bottom:1px solid var(--line)}
+.img img{width:100%;height:100%;object-fit:cover;display:block}
+.ph{position:absolute;inset:0;display:grid;place-items:center;color:var(--line2)}
+.ph .ic{width:36px;height:36px;stroke-width:1.1}
+.badges{position:absolute;top:8px;left:8px;display:flex;flex-direction:column;gap:5px;align-items:flex-start}
+.b-new{font:700 9.5px/1 var(--mono);letter-spacing:.12em;padding:5px 7px;border-radius:3px;background:var(--bg);color:var(--fg);border:1px solid var(--fg)}
+.lim{display:inline-flex;font:700 10px/1 var(--mono);letter-spacing:.1em;border-radius:3px;overflow:hidden;border:1px solid var(--fg)}
+.lim .lg{background:var(--fg);color:var(--inv);padding:5px 7px}
+.lim .lu{background:var(--bg);color:var(--fg);padding:5px 7px;border-left:1px solid var(--fg)}
+.lim.big{font-size:11px}
+.lim.big .lg,.lim.big .lu{padding:6px 9px}
+.fav{position:absolute;top:8px;right:8px;z-index:3;width:30px;height:30px;display:grid;place-items:center;border:1px solid var(--line2);border-radius:6px;background:var(--bga);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:var(--fg2);transition:color .15s,border-color .15s}
+.fav .ic{width:15px;height:15px}
+.fav:hover{color:var(--fg);border-color:var(--fg)}
+.fav.on{background:var(--fg);border-color:var(--fg);color:var(--inv)}
+.fav.on .ic,.abtn.fbtn.on .ic{fill:currentColor}
+.body{display:flex;flex-direction:column;gap:5px;padding:11px 12px 12px;flex:1}
+.top{display:flex;justify-content:space-between;gap:8px;min-height:15px;font:500 9.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.kind{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.age{white-space:nowrap;letter-spacing:.04em;text-transform:none;font-size:10.5px}
+.name{font-size:13px;font-weight:600;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;min-height:35px}
+.by{font-size:11.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vf{width:12px;height:12px;vertical-align:-2px;margin-left:3px;color:var(--fg2)}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:3px 8px;margin-top:auto;padding-top:9px;border-top:1px solid var(--line)}
+.price{font:600 13px var(--mono);white-space:nowrap}
+.price.off{color:var(--mute);font-weight:500;font-size:11.5px}
+.stock{font:11px var(--mono);color:var(--mute);white-space:nowrap}
+.sbar{height:3px;border-radius:3px;background:var(--panel2);overflow:hidden}
+.sbar i{display:block;height:100%;background:var(--fg)}
+.sbar.low i{background:repeating-linear-gradient(90deg,var(--fg) 0 3px,transparent 3px 5px)}
+
+.msg{text-align:center;color:var(--fg2);padding:56px 16px;line-height:1.75;border:1px dashed var(--line);border-radius:8px}
+.msg small{color:var(--mute)}
+.msg .btn{margin-top:14px}
+.more{display:flex;margin:28px auto 0}
+footer{margin-top:44px;padding-top:18px;border-top:1px solid var(--line);font:11px/1.6 var(--mono);color:var(--mute);letter-spacing:.02em}
+
+/* ===== Cek Avatar ===== */
+.avform{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;padding:14px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.avform .fld{flex:1;min-width:220px}
+.avform .fld input{width:100%;height:40px;font-size:14px;padding:0 12px}
+.avform .btn{height:40px}
+.hint{font-size:12px;color:var(--mute);margin-top:10px;line-height:1.6}
+.recent{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px;font:500 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.chip{height:28px;padding:0 11px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--fg2);font:12px var(--mono);letter-spacing:0;text-transform:none;transition:border-color .15s,color .15s}
+.chip:hover{border-color:var(--fg);color:var(--fg)}
+.chip.plain{border-color:transparent;text-decoration:underline;text-underline-offset:3px;padding:0 4px}
+#avout{margin-top:24px}
+.avres{display:grid;grid-template-columns:272px minmax(0,1fr);gap:24px;align-items:start}
+.prof{position:sticky;top:78px;border:1px solid var(--line);border-radius:8px;background:var(--panel);overflow:hidden}
+.pimg{aspect-ratio:1;display:grid;place-items:center;background:var(--panel2);border-bottom:1px solid var(--line);color:var(--mute)}
+.pimg img{width:100%;height:100%;object-fit:contain;display:block}
+.pimg .ic{width:56px;height:56px;stroke-width:1.1}
+.pinfo{display:flex;flex-direction:column;gap:12px;padding:16px}
+.pname{display:flex;align-items:center;gap:6px;font-size:17px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+.puser{font:12px var(--mono);color:var(--mute);margin-top:3px;overflow-wrap:anywhere}
+.pmeta{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:6px}
+.pmeta>div{padding:8px 10px;min-width:0}
+.pmeta>div:nth-child(even){border-left:1px solid var(--line)}
+.pmeta>div:nth-child(n+3){border-top:1px solid var(--line)}
+.pmeta small{display:block;font:500 9.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-bottom:2px}
+.pmeta b{font:600 13px var(--mono)}
+.pmeta>div:last-child:nth-child(odd){grid-column:1/-1}
+.pbtns{display:flex;flex-direction:column;gap:8px}
+.listhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.gh{font:500 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;max-width:100%}
+.seg button{height:32px;padding:0 12px;border:0;border-left:1px solid var(--line);background:transparent;color:var(--fg2);font-size:12.5px;white-space:nowrap}
+.seg button:first-child{border-left:0}
+.seg button:hover:not(:disabled){color:var(--fg);background:var(--panel)}
+.seg button[aria-pressed="true"]{background:var(--fg);color:var(--inv);font-weight:600}
+.seg button:disabled{opacity:.35;cursor:not-allowed}
+.seg em{font:normal 11px var(--mono);opacity:.7;margin-left:5px}
+details.extra{margin-top:30px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+details.extra>summary{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;cursor:pointer;list-style:none;font:500 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--fg2)}
+details.extra>summary::-webkit-details-marker{display:none}
+details.extra>summary::after{content:"+";font-size:15px;line-height:1}
+details.extra[open]>summary::after{content:"−"}
+details.extra[open]>summary{border-bottom:1px solid var(--line)}
+details.extra .grid{padding:14px}
+
+/* ===== Overlay: detail item & akses ===== */
+.ov{position:fixed;inset:0;z-index:60;display:none;align-items:flex-end;justify-content:center;background:var(--shade);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.ov.on{display:flex;animation:fadein .18s ease-out}
+@media(min-width:700px){.ov{align-items:center}}
+.sheet{position:relative;width:100%;max-width:540px;max-height:92vh;overflow:auto;background:var(--panel);border:1px solid var(--line2);border-radius:10px 10px 0 0}
+.ov.on .sheet{animation:rise .22s ease-out}
+@media(min-width:700px){.sheet{border-radius:10px}}
+.sheet.sm{max-width:420px}
+.x{position:absolute;top:12px;right:12px;z-index:3;width:32px;height:32px;display:grid;place-items:center;border:1px solid var(--line2);border-radius:6px;background:var(--bga);color:var(--fg2);transition:color .15s,border-color .15s}
+.x:hover{color:var(--fg);border-color:var(--fg)}
+.x .ic{width:15px;height:15px}
+.dh{position:relative;aspect-ratio:5/2;max-height:32vh;background:var(--panel2);border-bottom:1px solid var(--line)}
+.dh img{position:absolute;inset:0;margin:auto;height:92%;width:auto;max-width:92%;object-fit:contain}
+.dbadge{position:absolute;top:12px;left:12px}
+.dbody{padding:18px 20px 20px}
+.dbody h2{font-size:20px;line-height:1.25;font-weight:600;letter-spacing:-.01em;overflow-wrap:anywhere}
+.dby{color:var(--mute);font-size:13px;margin-top:5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dby a{color:var(--fg);text-underline-offset:3px}
+.dprice{font:600 26px var(--mono);margin:14px 0;letter-spacing:-.02em}
+.dprice.off{color:var(--mute);font-size:15px;font-weight:500;letter-spacing:0}
+.info{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:6px;margin-bottom:16px}
+.info>div{padding:9px 12px;min-width:0}
+.info>div:nth-child(even){border-left:1px solid var(--line)}
+.info>div:nth-child(n+3){border-top:1px solid var(--line)}
+.info small{display:block;font:500 9.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-bottom:2px}
+.info b{font:600 13px var(--mono);overflow-wrap:anywhere}
+.info>div:last-child:nth-child(odd){grid-column:1/-1}
+.desc{color:var(--fg2);font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:18px;max-height:160px;overflow:auto}
+.acts{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.abtn{flex:1;min-width:92px;height:36px;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line2);border-radius:6px;background:transparent;color:var(--fg);font-size:13px;transition:border-color .15s,background .15s,color .15s}
+.abtn:hover{border-color:var(--fg)}
+.abtn .ic{width:14px;height:14px}
+.abtn.fbtn.on{background:var(--fg);border-color:var(--fg);color:var(--inv)}
+.adlg{display:flex;flex-direction:column;gap:12px;padding:26px 22px 22px}
+.adlg h2{font-size:21px;line-height:1.25;font-weight:600;letter-spacing:-.015em}
+.adlg .lead{color:var(--fg2);font-size:13.5px}
+.adlg .note{margin:0}
+.who{display:flex;align-items:center;gap:14px;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg2)}
+.who div{min-width:0}
+.who b{display:block;font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who small{display:block;font:11.5px var(--mono);color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fine{list-style:none;padding:12px 0 0;margin:2px 0 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--mute)}
+.fine li{padding-left:14px;position:relative;line-height:1.5}
+.fine li::before{content:"–";position:absolute;left:0}
+
+/* ===== Toast, tombol ke atas, navigasi bawah (mobile) ===== */
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);background:var(--fg);color:var(--inv);padding:10px 16px;border-radius:6px;font-size:13px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;z-index:90;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast.act{pointer-events:auto;cursor:pointer}
+.top-btn{position:fixed;right:20px;bottom:24px;z-index:40;width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--line2);border-radius:6px;background:var(--bga);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--fg2);opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s,color .15s,border-color .15s}
+.top-btn.on{opacity:1;pointer-events:auto;transform:none}
+.top-btn:hover{color:var(--fg);border-color:var(--fg)}
+.bnav{display:none;position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--bg2);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.bnav button{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 2px 9px;border:0;background:none;color:var(--mute);font:500 10.5px var(--sans);transition:color .15s}
+.bnav button[aria-current="page"]{color:var(--fg)}
+.bnav button[aria-current="page"]::before{content:"";position:absolute;top:-1px;left:28%;right:28%;height:2px;background:var(--fg)}
+
+/* ===== Responsif ===== */
+@media(max-width:899px){
+  .app{display:block}
+  .side{display:none}
+  .bnav{display:flex}
+  .topbar{flex-wrap:wrap;padding:10px 14px;gap:8px 10px}
+  .mlogo{display:flex}
+  .tbs{order:2}
+  .search{order:3;flex:1 0 100%;max-width:none}
+  .acct-m{display:grid}
+  body[data-page="avatar"] .crumb{display:none}
+  .wrap{padding:20px 16px calc(92px + env(safe-area-inset-bottom))}
+  .toast{bottom:calc(78px + env(safe-area-inset-bottom))}
+  .top-btn{bottom:calc(76px + env(safe-area-inset-bottom));right:14px}
+  .avres{grid-template-columns:minmax(0,1fr);gap:20px}
+  .prof{position:static}
+  .pimg{aspect-ratio:4/3}
+}
+@media(max-width:640px){
+  .grid,.grid.sm{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .stats{grid-template-columns:1fr 1fr}
+  .stats>div:nth-child(3){border-left:0}
+  .stats>div:nth-child(n+3){border-top:1px solid var(--line)}
+  .tools{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .tools .fld{min-width:0}
+  .tools .fld:first-child{grid-column:1/-1}
+  .tools .fld input,.tools .fld select{width:100%}
+  .tools .sp{display:none}
+  .tools .tg.plain{grid-column:1/-1;justify-self:center}
+  .avform .btn{flex:1}
+  .listhead{align-items:flex-start}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;scroll-behavior:auto!important}
+  .ov.on,.ov.on .sheet{animation:none!important}
+  .dots i{animation:pulse 1.4s ease-in-out infinite!important;transform:none!important}
+  .ring,.busy .ic{animation-duration:2.4s!important}
+  @keyframes pulse{0%,100%{opacity:.25}50%{opacity:1}}
+}
 </style>
+<noscript><style>.splash{display:none}</style></noscript>
 </head>
-<body>
-<header>
-  <div class="bar">
-    <div class="logo">Cek<b>UGC</b></div>
-    <div class="search"><input id="q" type="search" placeholder="Cari item..." autocomplete="off"></div>
-  </div>
-  <div class="tabs" id="tabs">
-    <button class="tab on" data-m="new">Terbaru</button>
-    <button class="tab" data-m="limited">Limited</button>
-    <button class="tab" data-m="ugc">UGC</button>
-  </div>
-</header>
+<body data-page="catalog">
 
-<main>
-  <section class="hero">
-    <h1>Pantau item <span>Limited</span> & UGC yang baru rilis</h1>
-    <p>Item paling baru selalu muncul di paling atas. Data diperbarui otomatis setiap menit.</p>
-    <div class="chips">
-      <span class="chip">⚡ Update otomatis</span>
-      <span class="chip">🆕 Baru di paling atas</span>
-      <span class="chip">📊 <i id="hnew">0</i> item baru jam ini</span>
+<!-- ikon garis (satu warna: mengikuti warna teks) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-new" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-limited" viewBox="0 0 24 24"><path d="M12 3.5l7.5 8.5-7.5 8.5L4.5 12z"/><path d="M4.5 12h15"/></symbol>
+  <symbol id="i-ugc" viewBox="0 0 24 24"><path d="M12 3.5l7.5 4.2v8.6L12 20.5l-7.5-4.2V7.7z"/><path d="M4.8 7.9L12 12l7.2-4.1M12 12v8.3"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 19.5s-7-4.3-7-9.6A3.9 3.9 0 0 1 12 7.6a3.9 3.9 0 0 1 7 2.3c0 5.3-7 9.6-7 9.6z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.6-3.7 3.4-5.6 7-5.6s6.4 1.9 7 5.6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 2h-14z"/><path d="M10 20.8h4"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.8"/><path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2M6 6l1.4 1.4M16.6 16.6L18 18M18 6l-1.4 1.4M7.4 16.6L6 18"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.6A7.6 7.6 0 0 1 9.4 4.5a7.6 7.6 0 1 0 10.1 10.1z"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.2 12.3l2.6 2.6 5-5.4"/></symbol>
+</svg>
+
+<!-- LOADING SCREEN: 3 titik bergelombang -->
+<div class="splash" id="splash" role="status" aria-live="polite" aria-label="Memuat">
+  <div class="brand"><span class="mark"></span><span class="wm">Cek<span>UGC</span></span></div>
+  <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+  <small>Memuat</small>
+</div>
+
+<div class="app">
+  <aside class="side">
+    <a class="brand" href="./" aria-label="CekUGC, beranda"><span class="mark"></span><span class="wm">Cek<span>UGC</span></span></a>
+    <nav class="nav" aria-label="Menu utama">
+      <div class="navlabel">Katalog</div>
+      <button data-nav="new"><svg class="ic"><use href="#i-new"/></svg>Terbaru</button>
+      <button data-nav="limited"><svg class="ic"><use href="#i-limited"/></svg>Limited</button>
+      <button data-nav="ugc"><svg class="ic"><use href="#i-ugc"/></svg>UGC</button>
+      <button data-nav="fav"><svg class="ic"><use href="#i-heart"/></svg>Favorit<span class="tn" id="favn">0</span></button>
+      <div class="navlabel">Alat</div>
+      <button data-nav="avatar"><svg class="ic"><use href="#i-user"/></svg>Cek Avatar</button>
+    </nav>
+    <div class="side-foot">
+      <button class="acct" id="acct" aria-label="Akun"></button>
+      <div class="legal">Fan-made. Tidak berafiliasi dengan Roblox Corporation.</div>
     </div>
-  </section>
+  </aside>
 
-  <div class="meta">
-    <span class="live"><span class="dot"></span><span id="status">Memuat...</span></span>
-    <span id="count"></span>
+  <div class="content">
+    <header class="topbar">
+      <a class="mlogo" href="./" aria-label="CekUGC, beranda"><span class="mark"></span><span class="wm">Cek<span>UGC</span></span></a>
+      <label class="search"><svg class="ic"><use href="#i-search"/></svg><input id="q" type="search" placeholder="Cari item…   tekan /" autocomplete="off" aria-label="Cari item"></label>
+      <span class="crumb">Alat / Cek Avatar</span>
+      <div class="tbs">
+        <button class="ibtn" id="rf" title="Perbarui sekarang" aria-label="Perbarui sekarang"><svg class="ic"><use href="#i-refresh"/></svg></button>
+        <button class="ibtn" id="bell" aria-pressed="false" title="Notifikasi item baru" aria-label="Notifikasi item baru"><svg class="ic"><use href="#i-bell"/></svg></button>
+        <button class="ibtn" id="theme" title="Ganti mode tampilan" aria-label="Ganti mode tampilan"></button>
+        <button class="ibtn acct-m" id="acct2" aria-label="Akun"></button>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <!-- ===== KATALOG ===== -->
+      <section id="pg-catalog">
+        <div class="pghead">
+          <div class="eyebrow" id="eyebrow">Katalog</div>
+          <h1 id="ptitle">Item terbaru</h1>
+          <p id="psub"></p>
+        </div>
+
+        <div class="stats">
+          <div><small>Baru ≤ 1 jam</small><b id="hnew">0</b><span class="sub">item</span></div>
+          <div><small>Favorit</small><b id="hfav">0</b><span class="sub">tersimpan</span></div>
+          <div><small>Ditampilkan</small><b id="count">0</b><span class="sub">item</span></div>
+          <div><small>Status</small><b class="sm" id="status">Memuat…</b><span class="sub" id="next"></span></div>
+        </div>
+
+        <div class="demo" id="demo" hidden><b>Mode demo.</b> Halaman dibuka tanpa server, jadi yang tampil adalah data contoh. Jalankan <code>node dev-server.js</code> (atau deploy ke Vercel) untuk data asli Roblox.</div>
+
+        <section class="tools" aria-label="Filter dan urutan">
+          <label class="fld"><span>Urutkan</span>
+            <select id="sort">
+              <option value="default">Default</option>
+              <option value="created">Paling baru dibuat</option>
+              <option value="price_asc">Harga terendah</option>
+              <option value="price_desc">Harga tertinggi</option>
+              <option value="stock">Stok tersedikit</option>
+              <option value="name">Nama A–Z</option>
+            </select>
+          </label>
+          <label class="fld"><span>Harga min (R$)</span><input id="pmin" type="number" min="0" inputmode="numeric" placeholder="0"></label>
+          <label class="fld"><span>Harga maks (R$)</span><input id="pmax" type="number" min="0" inputmode="numeric" placeholder="∞"></label>
+          <button class="tg" id="onsale" aria-pressed="false">Dijual saja</button>
+          <button class="tg" id="onlyfresh" aria-pressed="false">Baru ≤ 1 jam</button>
+          <span class="sp"></span>
+          <button class="tg plain" id="reset">Reset</button>
+        </section>
+
+        <div class="grid" id="grid"></div>
+        <div class="loadbox" id="loadbox" role="status" hidden><div class="dots" aria-hidden="true"><i></i><i></i><i></i></div><span id="loadtxt">Memuat item</span></div>
+        <div class="msg" id="msg" hidden></div>
+        <button class="btn ghost more" id="more" hidden>Muat lebih banyak</button>
+      </section>
+
+      <!-- ===== CEK AVATAR ===== -->
+      <section id="pg-avatar" hidden>
+        <div class="pghead">
+          <div class="eyebrow">Alat</div>
+          <h1>Cek Avatar</h1>
+          <p>Lihat item yang sedang dipakai sebuah avatar Roblox, lengkap dengan info Limited, UGC, dan harganya. Cukup masukkan nickname.</p>
+        </div>
+        <form class="avform" id="avform" autocomplete="off" novalidate>
+          <label class="fld"><span>Nickname Roblox</span><input id="avq" name="nickname" type="text" placeholder="mis. builderman" maxlength="21" spellcheck="false" autocapitalize="off" autocorrect="off" aria-describedby="avhint"></label>
+          <button class="btn" type="submit">Cek item</button>
+          <button class="btn ghost" type="button" id="avme" hidden>Avatar saya</button>
+        </form>
+        <p class="hint" id="avhint">Pakai <i>username</i>, bukan nama tampilan. 3–20 karakter: huruf, angka, atau garis bawah (_).</p>
+        <div class="recent" id="avrecent" hidden></div>
+        <div id="avout"></div>
+      </section>
+
+      <footer>CekUGC &middot; situs fan-made, tidak berafiliasi dengan Roblox Corporation. Data diambil dari katalog publik Roblox.</footer>
+    </main>
   </div>
-  <div class="grid" id="grid"></div>
-  <div class="msg" id="msg" hidden></div>
-  <button class="more" id="more" hidden>Muat lebih banyak</button>
-</main>
+</div>
 
-<div class="ov" id="ov"><div class="sheet" id="sheet"></div></div>
+<nav class="bnav" aria-label="Menu utama (ponsel)">
+  <button data-nav="new"><svg class="ic"><use href="#i-new"/></svg>Terbaru</button>
+  <button data-nav="limited"><svg class="ic"><use href="#i-limited"/></svg>Limited</button>
+  <button data-nav="ugc"><svg class="ic"><use href="#i-ugc"/></svg>UGC</button>
+  <button data-nav="fav"><svg class="ic"><use href="#i-heart"/></svg>Favorit</button>
+  <button data-nav="avatar"><svg class="ic"><use href="#i-user"/></svg>Avatar</button>
+</nav>
 
-<footer>Situs fan-made, tidak berafiliasi dengan Roblox Corporation. Data diambil dari katalog publik.</footer>
+<div class="ov" id="ov"><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Detail item"></div></div>
+<div class="ov" id="aov"><div class="sheet sm" id="asheet" role="dialog" aria-modal="true" aria-label="Akun dan akses"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<button class="top-btn" id="top" aria-label="Kembali ke atas" title="Kembali ke atas"><svg class="ic"><use href="#i-up"/></svg></button>
 
 <script>
+"use strict";
 const $ = s => document.querySelector(s);
-const grid = $("#grid"), msg = $("#msg"), moreBtn = $("#more");
-let mode = "new", keyword = "", cursor = null, firstLoad = true;
-let seen = new Set();
-let loaded = [];
-const NEW_WINDOW = 60 * 60 * 1000;
-const LIM = ["Limited","LimitedUnique","Collectible"];
+const $$ = s => Array.from(document.querySelectorAll(s));
+const grid = $("#grid"), msg = $("#msg"), moreBtn = $("#more"), loadbox = $("#loadbox");
+const ov = $("#ov"), sheet = $("#sheet"), aov = $("#aov"), asheet = $("#asheet"), avout = $("#avout");
 
-function loadSeen(){ try { seen = new Set(JSON.parse(localStorage.getItem("seen_" + mode) || "[]")); } catch(e){ seen = new Set(); } }
+/* ====== KONFIGURASI ====== */
+const DEMO_FALLBACK = !/^https?:$/.test(location.protocol); // data contoh HANYA bila dibuka tanpa server (file:// / pratinjau). Lewat http(s) tidak pernah aktif.
+const REFRESH_MS = 60000;        // interval auto-refresh
+const NEW_WINDOW = 60 * 60 * 1000;
+const LIM = ["Limited", "LimitedUnique", "Collectible"];
+const BASE_TITLE = document.title;
+const NICK_RE = /^[A-Za-z0-9_]{3,20}$/;
+
+/* ====== STATE ====== */
+const store = {
+  get(k, d){ try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+};
+let mode = "new", keyword = "", cursor = null, firstLoad = true;
+let page = "catalog", catalogStarted = false;
+let ticket = 0, loading = false, loadingMore = false, demoOn = false;
+let nextAt = Date.now() + REFRESH_MS, unread = 0, tickN = 0;
+let seen = new Set(), loaded = [], freshIds = new Set();
+let favs = store.get("fav_items", {});
+let notifyOn = !!store.get("notify", false);
+const DEFAULT_PREFS = { sort: "default", pmin: "", pmax: "", onsale: false, fresh: false };
+let prefs = Object.assign({}, DEFAULT_PREFS, store.get("prefs", {}));
+let auth = { available: false, configured: false, user: null };
+const av = { q: "", params: null, data: null, err: null, loading: false, ticket: 0, filter: "all", retried: false, retrying: false, timer: 0, extraOpen: false };
+let recent = store.get("recent_av", []);
+if (!Array.isArray(recent)) recent = [];
+let accessErr = "";
+
+function loadSeen(){ seen = new Set(store.get("seen_" + mode, [])); }
+function saveSeen(){ if (mode !== "fav") store.set("seen_" + mode, [...seen].slice(-400)); }
 loadSeen();
 
+/* ====== UTIL ====== */
+const ESC = {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"};
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ESC[c]);
+const safeUrl = u => /^(https?:\/\/|data:image\/)/i.test(u || "") ? esc(u) : "";
+const norm = i => ({ ...i, restrictions: Array.isArray(i.restrictions) ? i.restrictions : [] });
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const ic = (n, cls = "") => `<svg class="ic ${cls}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const isNum = v => /^\d+$/.test(String(v));
+
 function ago(iso){
-  if(!iso) return "";
+  if (!iso) return "";
   const s = (Date.now() - Date.parse(iso)) / 1000;
   if (s < 60) return "baru saja";
   if (s < 3600) return Math.floor(s/60) + " menit lalu";
   if (s < 86400) return Math.floor(s/3600) + " jam lalu";
   return Math.floor(s/86400) + " hari lalu";
 }
-function esc(t){ const d=document.createElement("div"); d.textContent=t??""; return d.innerHTML; }
 function fmtDate(iso){ return iso ? new Date(iso).toLocaleString("id-ID",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}) : "-"; }
+function fmtDay(iso){ return iso ? new Date(iso).toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"}) : "-"; }
+const isFresh = i => freshIds.has(i.id) || (i.created && Date.now() - Date.parse(i.created) < NEW_WINDOW);
+const isLimited = i => i.restrictions.some(r => LIM.includes(r));
+const isFav = id => String(id) in favs;
+const isUgc = i => i.creatorId != null && i.creatorId !== 1;
 
 function limBadge(isU, isLim, big){
-  if (isU) return `<span class="lim ${big?"big":""}"><span class="lg">LIMITED</span><span class="lu">U</span></span>`;
-  if (isLim) return `<span class="lim ${big?"big":""}"><span class="lg" style="clip-path:none;border-radius:4px;padding:0 10px">LIMITED</span></span>`;
+  const c = big ? " big" : "";
+  if (isU) return `<span class="lim${c}"><span class="lg">LIMITED</span><span class="lu">U</span></span>`;
+  if (isLim) return `<span class="lim${c}"><span class="lg">LIMITED</span></span>`;
   return "";
 }
 
+function priceVal(i){
+  if (isLimited(i) && i.lowestPrice) return i.lowestPrice;
+  if (i.price === 0) return 0;
+  return i.price || null;
+}
+const PSTATUS = { NoResellers: "Habis terjual", OffSale: "Tidak dijual", Free: "Gratis" };
 function priceText(i){
-  const lim = i.restrictions.some(r => LIM.includes(r));
-  if (lim && i.lowestPrice) return {t: "R$ " + i.lowestPrice.toLocaleString("id-ID"), off:false};
-  if (i.price === 0) return {t:"Gratis", off:false};
-  if (i.price) return {t: "R$ " + i.price.toLocaleString("id-ID"), off:false};
-  return {t: i.priceStatus || "Tidak dijual", off:true};
+  const v = priceVal(i);
+  if (v === 0) return {t:"Gratis", off:false};
+  if (v != null) return {t:"R$ " + v.toLocaleString("id-ID"), off:false};
+  return {t: PSTATUS[i.priceStatus] || i.priceStatus || "Tidak dijual", off:true};
 }
+const itemUrl = i => `https://www.roblox.com/${i.itemType === "Bundle" ? "bundles" : "catalog"}/${i.id}`;
 
-function card(i, isNewlySeen){
-  const isU = i.restrictions.includes("LimitedUnique");
-  const isLim = i.restrictions.some(r => LIM.includes(r));
-  const fresh = i.created && (Date.now() - Date.parse(i.created) < NEW_WINDOW);
-  const p = priceText(i);
-  const stock = (i.stock != null && i.total) ? `Stok ${i.stock}/${i.total}` : "";
-  return `<a class="card" data-id="${i.id}" href="https://www.roblox.com/catalog/${i.id}">
-    <div class="img">
-      ${i.thumb ? `<img loading="lazy" src="${i.thumb}" alt="">` : ""}
-      <div class="badges">
-        ${(isNewlySeen || fresh) ? '<span class="b-new">Baru</span>' : ""}
-        ${limBadge(isU, isLim)}
-      </div>
-    </div>
-    <div class="body">
-      <div class="name">${esc(i.name)}</div>
-      <div class="by">oleh ${esc(i.creator)}${i.verified ? " ✔" : ""}</div>
-      <div class="row">
-        <span class="price ${p.off ? "off" : ""}">${esc(p.t)}</span>
-        <span class="stock">${stock}</span>
-      </div>
-      ${i.created ? `<div class="age">${ago(i.created)}</div>` : ""}
-    </div>
-  </a>`;
+/* ====== TOAST ====== */
+const toastEl = $("#toast"); let toastT, toastAct = null;
+function toast(text, action){
+  toastEl.textContent = text; toastAct = action || null;
+  toastEl.classList.toggle("act", !!action);
+  toastEl.classList.add("on");
+  clearTimeout(toastT);
+  toastT = setTimeout(() => { toastEl.classList.remove("on"); toastAct = null; }, action ? 6000 : 2600);
 }
+toastEl.onclick = () => { if (toastAct) toastAct(); toastEl.classList.remove("on"); };
 
-function skeletons(){ grid.innerHTML = Array(8).fill('<div class="skeleton"></div>').join(""); }
-
-async function load(reset = true){
-  if (reset){ cursor = null; loaded = []; skeletons(); msg.hidden = true; }
-  moreBtn.hidden = true;
-  const qs = new URLSearchParams({ mode, keyword });
-  if (cursor) qs.set("cursor", cursor);
+async function copyText(t){
+  try { await navigator.clipboard.writeText(t); return true; } catch(e){}
   try {
-    const r = await fetch("/api/items?" + qs);
-    const j = await r.json();
-    if (!r.ok) throw new Error(j.error || "Gagal memuat");
-    cursor = j.next;
-    const newOnes = new Set();
-    if (reset && !firstLoad) j.items.forEach(i => { if (!seen.has(i.id)) newOnes.add(i.id); });
-    loaded = reset ? j.items : loaded.concat(j.items);
-    grid.innerHTML = loaded.map(i => card(i, newOnes.has(i.id))).join("");
-    if (reset){
-      j.items.forEach(i => seen.add(i.id));
-      try { localStorage.setItem("seen_" + mode, JSON.stringify([...seen].slice(-400))); } catch(e){}
+    const ta = document.createElement("textarea"); ta.value = t; ta.style.cssText = "position:fixed;opacity:0";
+    document.body.appendChild(ta); ta.select(); const ok = document.execCommand("copy"); ta.remove(); return ok;
+  } catch(e){ return false; }
+}
+
+/* ====== LOADER ====== */
+function showLoading(on, text){ loadbox.hidden = !on; if (text) $("#loadtxt").textContent = text; }
+
+/* ====== MODE TAMPILAN (gelap / terang, keduanya abu-abu netral) ====== */
+function setTheme(t){
+  document.documentElement.dataset.theme = t; store.set("theme", t);
+  const b = $("#theme"), lbl = t === "light" ? "Ganti ke mode gelap" : "Ganti ke mode terang";
+  b.innerHTML = ic(t === "light" ? "moon" : "sun"); b.title = lbl; b.setAttribute("aria-label", lbl);
+  $('meta[name="theme-color"]').content = t === "light" ? "#f1f1f1" : "#0e0e0e";
+}
+$("#theme").onclick = () => setTheme(document.documentElement.dataset.theme === "light" ? "dark" : "light");
+setTheme(document.documentElement.dataset.theme || "dark");
+
+/* ====== NOTIFIKASI ====== */
+function syncBell(){
+  const ok = notifyOn && "Notification" in window && Notification.permission === "granted";
+  $("#bell").setAttribute("aria-pressed", ok);
+  if (notifyOn && !ok) notifyOn = false;
+}
+$("#bell").onclick = async () => {
+  if (!("Notification" in window)) return toast("Browser ini tidak mendukung notifikasi");
+  if (notifyOn){ notifyOn = false; store.set("notify", false); syncBell(); return toast("Notifikasi dimatikan"); }
+  let p = Notification.permission;
+  if (p === "default"){ try { p = await Notification.requestPermission(); } catch(e){} }
+  if (p === "granted"){ notifyOn = true; store.set("notify", true); toast("Notifikasi aktif. Kamu diberi tahu saat ada item baru"); }
+  else toast("Izin notifikasi ditolak oleh browser");
+  syncBell();
+};
+syncBell();
+
+function announce(items){
+  const n = items.length; if (!n) return;
+  const txt = n === 1 ? "1 item baru: " + items[0].name : n + " item baru";
+  toast(txt + " (ketuk untuk lihat)", () => window.scrollTo({top:0, behavior:"smooth"}));
+  if (document.hidden){
+    unread += n; document.title = `(${unread}) ${BASE_TITLE}`;
+    if (notifyOn && "Notification" in window && Notification.permission === "granted"){
+      try { new Notification("CekUGC: " + txt, { body: items.slice(0,3).map(i => i.name).join(", ") }); } catch(e){}
     }
-    $("#hnew").textContent = loaded.filter(i => i.created && Date.now() - Date.parse(i.created) < NEW_WINDOW).length;
-    $("#count").textContent = loaded.length + " item";
-    $("#status").textContent = "Update " + new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
-    if (!loaded.length){ msg.textContent = "Tidak ada item ditemukan."; msg.hidden = false; }
-    moreBtn.hidden = !cursor;
-    firstLoad = false;
-  } catch (e){
-    grid.innerHTML = "";
-    msg.textContent = "Gagal memuat data: " + e.message;
+  }
+}
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden){ unread = 0; document.title = BASE_TITLE; if (Date.now() >= nextAt) tick(); }
+});
+
+/* ====== FAVORIT ====== */
+function favCount(){ return Object.keys(favs).length; }
+function findItem(id){
+  const k = String(id);
+  return loaded.find(x => String(x.id) === k) || (av.data && av.data.items.find(x => String(x.id) === k)) || favs[k];
+}
+function toggleFav(item){
+  const id = String(item.id);
+  if (id in favs){ delete favs[id]; toast("Dihapus dari favorit"); }
+  else { favs[id] = { ...item, favAt: Date.now() }; toast("Disimpan ke favorit"); }
+  store.set("fav_items", favs);
+  updateFavUI();
+  if (mode === "fav" && !(id in favs)){ loaded = loaded.filter(x => String(x.id) !== id); render(); }
+}
+function updateFavUI(){
+  $("#favn").textContent = favCount(); $("#hfav").textContent = favCount();
+  $$("[data-fav]").forEach(b => {
+    const on = isFav(b.dataset.fav);
+    b.classList.toggle("on", on); b.setAttribute("aria-pressed", on);
+    if (b.classList.contains("fbtn")) b.innerHTML = ic("heart") + (on ? "Tersimpan" : "Favorit");
+  });
+}
+function syncFavSnapshots(){
+  let ch = false;
+  loaded.forEach(i => { const k = String(i.id); if (k in favs && favs[k] !== i){ favs[k] = { ...favs[k], ...i }; ch = true; } });
+  if (ch) store.set("fav_items", favs);
+}
+
+/* ====== FILTER & URUTAN ====== */
+function view(){
+  let a = loaded.slice();
+  if (mode === "fav" && keyword){
+    const q = keyword.toLowerCase();
+    a = a.filter(i => ((i.name || "") + " " + (i.creator || "")).toLowerCase().includes(q));
+  }
+  if (prefs.onsale) a = a.filter(i => priceVal(i) != null);
+  if (prefs.pmin !== "") a = a.filter(i => { const p = priceVal(i); return p != null && p >= +prefs.pmin; });
+  if (prefs.pmax !== "") a = a.filter(i => { const p = priceVal(i); return p != null && p <= +prefs.pmax; });
+  if (prefs.fresh) a = a.filter(isFresh);
+  const nullLast = (fa, dir) => (x, y) => { const p = fa(x), q = fa(y); return (p == null) - (q == null) || (p == null ? 0 : dir * (p - q)); };
+  const cmp = {
+    created: (x, y) => (Date.parse(y.created) || 0) - (Date.parse(x.created) || 0),
+    price_asc: nullLast(priceVal, 1),
+    price_desc: nullLast(priceVal, -1),
+    stock: nullLast(i => (i.stock != null && i.total ? i.stock : null), 1),
+    name: (x, y) => String(x.name).localeCompare(String(y.name), "id")
+  }[prefs.sort];
+  if (cmp) a.sort(cmp);
+  return a;
+}
+function syncTools(){
+  $("#sort").value = prefs.sort; $("#pmin").value = prefs.pmin; $("#pmax").value = prefs.pmax;
+  $("#onsale").setAttribute("aria-pressed", prefs.onsale); $("#onlyfresh").setAttribute("aria-pressed", prefs.fresh);
+}
+function savePrefs(){ store.set("prefs", prefs); render(); }
+$("#sort").onchange = e => { prefs.sort = e.target.value; savePrefs(); };
+$("#pmin").oninput = e => { prefs.pmin = e.target.value; savePrefs(); };
+$("#pmax").oninput = e => { prefs.pmax = e.target.value; savePrefs(); };
+$("#onsale").onclick = () => { prefs.onsale = !prefs.onsale; syncTools(); savePrefs(); };
+$("#onlyfresh").onclick = () => { prefs.fresh = !prefs.fresh; syncTools(); savePrefs(); };
+function resetFilters(){ prefs = { ...DEFAULT_PREFS }; syncTools(); savePrefs(); }
+$("#reset").onclick = resetFilters;
+syncTools();
+
+/* ====== KARTU ITEM ====== */
+function card(i, o = {}){
+  const isU = i.restrictions.includes("LimitedUnique"), lim = isLimited(i);
+  let p = priceText(i);
+  if (i.listed === false) p = { t: "Di luar katalog", off: true };      // mis. T-Shirt buatan user lama
+  else if (i.listed === null) p = { t: "Info belum termuat", off: true }; // katalog Roblox sedang dibatasi (429)
+  const fav = isFav(i.id);
+  const pct = (i.stock != null && i.total) ? Math.max(0, Math.min(100, i.stock / i.total * 100)) : null;
+  const th = safeUrl(i.thumb);
+  const kind = i.typeLabel || (i.itemType === "Bundle" ? "Bundle" : i.creatorId == null ? "" : i.creatorId === 1 ? "Roblox" : "UGC");
+  const age = !o.plain && i.created ? `<span class="age" data-t="${esc(i.created)}">${ago(i.created)}</span>` : "";
+  return `<article class="card" data-id="${esc(i.id)}">
+    <a class="clink" href="${esc(itemUrl(i))}">
+      <div class="img">
+        ${th ? `<img loading="lazy" src="${th}" alt="">` : `<div class="ph" aria-hidden="true">${ic("ugc")}</div>`}
+        <div class="badges">
+          ${!o.plain && isFresh(i) ? '<span class="b-new">BARU</span>' : ""}
+          ${limBadge(isU, lim)}
+        </div>
+      </div>
+      <div class="body">
+        <div class="top"><span class="kind">${esc(kind)}</span>${age}</div>
+        <div class="name">${esc(i.name)}</div>
+        <div class="by">${i.creator ? `oleh ${esc(i.creator)}${i.verified ? ic("check", "vf") : ""}` : "&nbsp;"}</div>
+        <div class="foot">
+          <span class="price ${p.off ? "off" : ""}">${esc(p.t)}</span>
+          <span class="stock">${pct != null ? `Stok ${esc(i.stock)}/${esc(i.total)}` : ""}</span>
+        </div>
+        ${pct != null ? `<div class="sbar ${pct < 15 ? "low" : ""}"><i style="width:${pct.toFixed(1)}%"></i></div>` : ""}
+      </div>
+    </a>
+    <button class="fav ${fav ? "on" : ""}" data-fav="${esc(i.id)}" aria-pressed="${fav}" aria-label="Favoritkan ${esc(i.name)}" title="Favoritkan">${ic("heart")}</button>
+  </article>`;
+}
+
+const PAGES = {
+  new:     ["Katalog", "Item terbaru",   "Item paling baru selalu muncul di paling atas. Data diperbarui otomatis setiap menit."],
+  limited: ["Katalog", "Item Limited",   "Item koleksi (Limited dan Limited U) yang baru dirilis di katalog Roblox."],
+  ugc:     ["Katalog", "Item UGC",       "Kreasi dari kreator komunitas yang baru rilis, selain item buatan Roblox."],
+  fav:     ["Koleksi", "Favorit",        "Item yang kamu simpan. Disimpan di perangkat ini, bukan di akun."]
+};
+function setHeader(){
+  const [e, t, s] = PAGES[mode] || PAGES.new;
+  $("#eyebrow").textContent = e; $("#ptitle").textContent = t; $("#psub").textContent = s;
+}
+
+function render(){
+  const list = view();
+  grid.innerHTML = list.map(i => card(i)).join("");
+  $("#count").textContent = list.length === loaded.length ? String(loaded.length) : `${list.length} / ${loaded.length}`;
+  $("#hnew").textContent = loaded.filter(i => i.created && Date.now() - Date.parse(i.created) < NEW_WINDOW).length;
+  updateFavUI();
+  if (!list.length){
+    if (loaded.length) msg.innerHTML = `Tidak ada item yang cocok dengan filter.<br><button class="btn ghost sm" data-do="reset">Reset filter</button>`;
+    else if (mode === "fav") msg.innerHTML = keyword ? "Tidak ada favorit yang cocok." : "Belum ada favorit.<br><small>Tekan ikon hati pada sebuah item untuk menyimpannya di sini.</small>";
+    else msg.textContent = "Tidak ada item ditemukan.";
     msg.hidden = false;
-    $("#status").textContent = "Error";
+  } else msg.hidden = true;
+  moreBtn.hidden = !cursor;
+}
+function setUpdated(){
+  $("#status").textContent = mode === "fav" ? "Tersimpan lokal"
+    : "Update " + new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+}
+function updateAges(){ $$(".age[data-t]").forEach(el => el.textContent = ago(el.dataset.t)); }
+
+msg.addEventListener("click", e => {
+  const b = e.target.closest("[data-do]"); if (!b) return;
+  if (b.dataset.do === "reset") resetFilters();
+  if (b.dataset.do === "retry") hardLoad();
+});
+
+/* ====== API ====== */
+function setDemo(on){ demoOn = on; $("#demo").hidden = !on; }
+async function api(path, params, opts = {}){
+  try {
+    const r = await fetch(path + "?" + new URLSearchParams(params));
+    if (!(r.headers.get("content-type") || "").includes("json")) throw new Error("API tidak tersedia");
+    const j = await r.json();
+    if (!r.ok){ const err = new Error(j.error || "Gagal memuat"); err.status = r.status; throw err; }
+    setDemo(false);
+    return j;
+  } catch (e){
+    if (DEMO_FALLBACK && (e.name === "TypeError" || e.message === "API tidak tersedia")){
+      setDemo(true);
+      return demoApi(path, params, opts);
+    }
+    throw e;
   }
 }
 
-/* DETAIL */
-const ov = $("#ov"), sheet = $("#sheet");
-function closeDetail(){ ov.classList.remove("on"); document.body.style.overflow = ""; }
-ov.addEventListener("click", e => { if (e.target === ov) closeDetail(); });
-document.addEventListener("keydown", e => { if (e.key === "Escape") closeDetail(); });
-
-async function openDetail(id){
-  const base = loaded.find(x => String(x.id) === String(id));
-  ov.classList.add("on"); document.body.style.overflow = "hidden";
-  sheet.innerHTML = `<div class="dh">${base?.thumb ? `<img src="${base.thumb}" alt="">` : ""}<button class="x" onclick="closeDetail()">✕</button></div>
-    <div class="dbody"><h2>${esc(base?.name || "Memuat...")}</h2><div class="dby">Memuat detail...</div></div>`;
+/* ====== MUAT DATA KATALOG ====== */
+async function hardLoad(){
+  catalogStarted = true;
+  const t = ++ticket;
+  cursor = null; loaded = []; msg.hidden = true; moreBtn.hidden = true;
+  if (mode === "fav"){
+    showLoading(false);
+    loaded = Object.values(favs).sort((a, b) => (b.favAt || 0) - (a.favAt || 0)).map(norm);
+    setUpdated(); render(); return;
+  }
+  grid.innerHTML = ""; showLoading(true, "Memuat item");
+  loading = true;
   try {
-    const r = await fetch("/api/item?id=" + encodeURIComponent(id));
-    const d = await r.json();
-    if (!r.ok) throw new Error(d.error || "Gagal");
+    const j = await api("/api/items", { mode, keyword });
+    if (t !== ticket) return;
+    cursor = j.next || null;
+    loaded = (j.items || []).map(norm);
+    if (!keyword){
+      if (!firstLoad) loaded.forEach(i => { if (!seen.has(i.id)) freshIds.add(i.id); });
+      loaded.forEach(i => seen.add(i.id));
+      saveSeen();
+    }
+    firstLoad = false;
+    syncFavSnapshots(); render(); setUpdated();
+  } catch (e){
+    if (t !== ticket) return;
+    grid.innerHTML = "";
+    msg.innerHTML = `Gagal memuat data: ${esc(e.message)}<br><button class="btn ghost sm" data-do="retry">Coba lagi</button>`;
+    msg.hidden = false;
+    $("#status").textContent = "Error";
+  } finally {
+    if (t === ticket){ loading = false; showLoading(false); nextAt = Date.now() + REFRESH_MS; }
+  }
+}
+
+async function loadMore(){
+  if (!cursor || loadingMore) return;
+  const t = ticket; loadingMore = true; moreBtn.disabled = true; moreBtn.innerHTML = '<span class="ring"></span>Memuat';
+  try {
+    const j = await api("/api/items", { mode, keyword, cursor });
+    if (t !== ticket) return;
+    const have = new Set(loaded.map(i => String(i.id)));
+    loaded = loaded.concat((j.items || []).map(norm).filter(i => !have.has(String(i.id))));
+    cursor = j.next || null;
+    syncFavSnapshots(); render();
+  } catch (e){ toast("Gagal memuat: " + e.message); }
+  finally { loadingMore = false; moreBtn.disabled = false; moreBtn.textContent = "Muat lebih banyak"; moreBtn.hidden = !cursor; }
+}
+moreBtn.onclick = loadMore;
+
+/* Refresh senyap: tanpa loader, posisi scroll terjaga, item baru ditambahkan di atas */
+async function refresh(manual){
+  if (page !== "catalog") return;
+  if (mode === "fav"){ if (manual) toast("Favorit tersimpan lokal"); return; }
+  if (loading) return;
+  const t = ticket; loading = true; $("#rf").classList.add("busy");
+  try {
+    const j = await api("/api/items", { mode, keyword }, { refresh: true });
+    if (t !== ticket) return;
+    const fresh = (j.items || []).map(norm);
+    const have = new Map(loaded.map(i => [String(i.id), i]));
+    const added = [];
+    fresh.forEach(i => { const h = have.get(String(i.id)); if (h) Object.assign(h, i); else added.push(i); });
+    const reallyNew = keyword ? [] : added.filter(i => !seen.has(i.id));
+    reallyNew.forEach(i => freshIds.add(i.id));
+    if (!keyword){ fresh.forEach(i => seen.add(i.id)); saveSeen(); }
+    loaded = added.concat(loaded);
+    syncFavSnapshots();
+    const y = window.scrollY, h0 = document.documentElement.scrollHeight;
+    render();
+    if (added.length && y > 200) window.scrollBy(0, document.documentElement.scrollHeight - h0);
+    setUpdated();
+    if (reallyNew.length) announce(reallyNew);
+    else if (manual) toast("Sudah yang terbaru");
+  } catch (e){
+    $("#status").textContent = "Gagal memperbarui";
+    if (manual) toast("Gagal memperbarui: " + e.message);
+  } finally {
+    loading = false; $("#rf").classList.remove("busy"); nextAt = Date.now() + REFRESH_MS;
+  }
+}
+$("#rf").onclick = () => refresh(true);
+
+const anyOverlay = () => ov.classList.contains("on") || aov.classList.contains("on");
+function tick(){
+  const now = Date.now();
+  const paused = page !== "catalog" || mode === "fav" || !!keyword || anyOverlay() || (document.hidden && !notifyOn);
+  if (!paused && now >= nextAt && !loading) refresh(false);
+  $("#next").textContent = mode === "fav" ? "" : paused ? "dijeda" : "refresh " + Math.max(0, Math.ceil((nextAt - now) / 1000)) + " dtk";
+  if (++tickN % 30 === 0) updateAges();
+}
+setInterval(tick, 1000);
+
+/* ====== NAVIGASI (sidebar + menu bawah di ponsel) ====== */
+function syncNav(){
+  const cur = page === "avatar" ? "avatar" : mode;
+  $$("[data-nav]").forEach(b => {
+    if (b.dataset.nav === cur) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+  });
+}
+function showPage(p){
+  page = p; document.body.dataset.page = p;
+  $("#pg-catalog").hidden = p !== "catalog"; $("#pg-avatar").hidden = p !== "avatar";
+  syncNav(); setHeader();
+  const want = p === "avatar" ? (av.data ? "avatar=" + av.data.user.name : null) : "";
+  if (want !== null && !ov.classList.contains("on")) setHash(want);
+}
+function goCatalog(m){
+  const wasCatalog = page === "catalog", changed = m !== mode;
+  mode = m; showPage("catalog");
+  if (changed || wasCatalog || !catalogStarted){ loadSeen(); firstLoad = seen.size === 0; hardLoad(); }
+}
+function gotoAvatar(arg){
+  showPage("avatar");
+  if (arg){ checkAvatar(arg); return; }
+  if (auth.user && !av.data && !av.loading && !av.err){ checkAvatar({ userId: auth.user.id }); return; } // sudah login: langsung tampilkan avatarnya
+  renderAvatar();
+  if (window.matchMedia && matchMedia("(hover:hover)").matches) $("#avq").focus({ preventScroll: true });
+}
+$$("[data-nav]").forEach(b => b.onclick = () => {
+  const n = b.dataset.nav;
+  if (n === "avatar") gotoAvatar(); else goCatalog(n);
+  window.scrollTo({ top: 0 });
+});
+
+let deb;
+$("#q").addEventListener("input", e => { clearTimeout(deb); deb = setTimeout(() => { keyword = e.target.value.trim(); hardLoad(); }, 450); });
+document.addEventListener("keydown", e => {
+  if (e.key === "/" && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName) && !anyOverlay()){
+    e.preventDefault(); (page === "avatar" ? $("#avq") : $("#q")).focus();
+  }
+});
+
+/* ====== KLIK KARTU (katalog & hasil avatar) ====== */
+function onCardClick(e){
+  const f = e.target.closest("[data-fav]");
+  if (f){ const it = findItem(f.dataset.fav); if (it) toggleFav(it); return true; }
+  const a = e.target.closest(".clink");
+  if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return false; // Ctrl+klik = buka Roblox langsung
+  e.preventDefault();
+  openDetail(a.closest(".card").dataset.id, a);
+  return true;
+}
+grid.addEventListener("click", onCardClick);
+document.addEventListener("error", e => {
+  const t = e.target; if (t.tagName !== "IMG") return;
+  if (t.closest(".card, .pimg")) t.style.visibility = "hidden";
+  else if (t.closest(".pfp")) t.replaceWith(document.createTextNode(t.dataset.i || "?")); // foto profil gagal -> inisial
+}, true);
+
+/* ====== OVERLAY (detail & akses) ====== */
+const lockScroll = () => { document.body.style.overflow = "hidden"; };
+const unlockScroll = () => { document.body.style.overflow = anyOverlay() ? "hidden" : ""; };
+function trapTab(e, root){
+  if (e.key !== "Tab") return;
+  const f = $$(".ov.on a[href],.ov.on button:not([disabled]),.ov.on input,.ov.on select").filter(x => root.contains(x) && x.offsetParent !== null);
+  if (!f.length) return;
+  const first = f[0], last = f[f.length - 1];
+  if (e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+}
+document.addEventListener("keydown", e => {
+  const open = aov.classList.contains("on") ? aov : ov.classList.contains("on") ? ov : null;
+  if (!open) return;
+  if (e.key === "Escape"){ if (open === aov) closeAccess(true); else closeDetail(); return; }
+  trapTab(e, open);
+});
+
+/* ====== DETAIL ITEM ====== */
+let curItem = null, detailTicket = 0, lastTrigger = null, hashBefore = "";
+function setHash(h){ try { history.replaceState(null, "", h ? "#" + h : location.href.split("#")[0]); } catch(e){} }
+function closeDetail(){
+  detailTicket++; ov.classList.remove("on"); unlockScroll(); setHash(hashBefore);
+  if (lastTrigger && document.contains(lastTrigger)) lastTrigger.focus();
+}
+ov.addEventListener("click", e => { if (e.target === ov) closeDetail(); });
+
+function fromDetail(d){
+  const o = {
+    id: d.id, itemType: d.itemType, name: d.name, creator: d.creator, verified: d.verified, thumb: d.thumb,
+    restrictions: d.limitedUnique ? ["LimitedUnique"] : d.limited ? ["Limited"] : [],
+    price: d.forSale && d.price != null ? d.price : null, lowestPrice: d.lowestPrice,
+    created: d.created, stock: d.remaining, total: d.total
+  };
+  Object.keys(o).forEach(k => o[k] == null && k !== "price" && delete o[k]);
+  return o;
+}
+
+async function openDetail(id, trigger){
+  const my = ++detailTicket; lastTrigger = trigger || null;
+  const base = findItem(id); curItem = base || null;
+  hashBefore = /^#item=/.test(location.hash) ? "" : location.hash.slice(1);
+  ov.classList.add("on"); lockScroll(); setHash("item=" + id);
+  const th0 = safeUrl(base && base.thumb);
+  sheet.innerHTML = `<div class="dh">${th0 ? `<img src="${th0}" alt="">` : ""}<button class="x" data-close aria-label="Tutup">${ic("x")}</button></div>
+    <div class="dbody"><h2>${esc((base && base.name) || "Memuat…")}</h2><div class="dby"><div class="dots" aria-hidden="true"><i></i><i></i><i></i></div><span>Memuat detail</span></div></div>`;
+  sheet.querySelector(".x").focus();
+  try {
+    const isBundle = base && base.itemType === "Bundle";
+    let d;
+    try { d = await api("/api/item", isBundle ? { id, type: "Bundle" } : { id }, {}); }
+    catch (err) {
+      // tautan langsung (#item=ID) tidak tahu tipenya: coba sebagai bundle
+      if (!base && /tidak ditemukan/i.test(err.message)) d = await api("/api/item", { id, type: "Bundle" }, {});
+      else throw err;
+    }
+    if (my !== detailTicket) return;
     const lim = d.limited || d.limitedUnique;
-    const priceTxt = d.forSale && d.price != null ? (d.price === 0 ? "Gratis" : "R$ " + d.price.toLocaleString("id-ID")) : (lim ? "Hanya via reseller" : "Tidak dijual");
+    const priceTxt = d.forSale && d.price != null ? (d.price === 0 ? "Gratis" : "R$ " + d.price.toLocaleString("id-ID")) : (d.lowestPrice ? "Reseller mulai R$ " + d.lowestPrice.toLocaleString("id-ID") : d.priceStatus === "NoResellers" ? "Habis · belum ada reseller" : lim ? "Hanya via reseller" : "Tidak dijual");
     const off = !(d.forSale && d.price != null);
-    const creatorLink = d.creatorId ? `https://www.roblox.com/${d.creatorType === "Group" ? "communities" : "users"}/${d.creatorId}/profile` : null;
+    const creatorLink = d.creatorId && isNum(d.creatorId) ? `https://www.roblox.com/${d.creatorType === "Group" ? "communities" : "users"}/${d.creatorId}/profile` : null;
+    const th = safeUrl(d.thumb || (base && base.thumb));
+    curItem = { ...(base || {}), ...fromDetail(d), thumb: d.thumb || (base && base.thumb) };
     sheet.innerHTML = `
-      <div class="dh">${d.thumb || base?.thumb ? `<img src="${d.thumb || base.thumb}" alt="">` : ""}
-        ${limBadge(d.limitedUnique, d.limited && !d.limitedUnique, true)}
-        <button class="x" onclick="closeDetail()">✕</button></div>
+      <div class="dh">${th ? `<img src="${th}" alt="">` : ""}
+        <div class="dbadge">${limBadge(d.limitedUnique, d.limited && !d.limitedUnique, true)}</div>
+        <button class="x" data-close aria-label="Tutup">${ic("x")}</button></div>
       <div class="dbody">
         <h2>${esc(d.name)}</h2>
-        <div class="dby">oleh ${creatorLink ? `<a style="color:var(--accent)" target="_blank" rel="noopener" href="${creatorLink}">${esc(d.creator)}</a>` : esc(d.creator)}${d.verified ? " ✔" : ""}</div>
+        <div class="dby"><span>oleh ${creatorLink ? `<a target="_blank" rel="noopener noreferrer" href="${esc(creatorLink)}">${esc(d.creator)}</a>` : esc(d.creator)}${d.verified ? ic("check", "vf") : ""}</span></div>
         <div class="dprice ${off ? "off" : ""}">${esc(priceTxt)}</div>
         <div class="info">
           <div><small>Tipe</small><b>${esc(d.type)}</b></div>
           <div><small>Terjual</small><b>${d.sales != null ? d.sales.toLocaleString("id-ID") : "-"}</b></div>
           <div><small>Dibuat</small><b>${fmtDate(d.created)}</b></div>
           <div><small>Diperbarui</small><b>${fmtDate(d.updated)}</b></div>
-          ${d.remaining != null ? `<div><small>Sisa stok</small><b>${d.remaining.toLocaleString("id-ID")}</b></div>` : ""}
-          <div><small>ID item</small><b>${d.id}</b></div>
+          ${d.remaining != null ? `<div><small>Sisa stok</small><b>${d.remaining.toLocaleString("id-ID")}${d.total ? " / " + d.total.toLocaleString("id-ID") : ""}</b></div>` : ""}
+          <div><small>ID item</small><b>${esc(d.id)}</b></div>
         </div>
         ${d.description ? `<div class="desc">${esc(d.description)}</div>` : ""}
-        <a class="btn" target="_blank" rel="noopener" href="https://www.roblox.com/catalog/${d.id}">Buka di Roblox</a>
+        <div class="acts">
+          <button class="abtn fbtn" data-fav="${esc(d.id)}">${ic("heart")}Favorit</button>
+          <button class="abtn" data-act="copy">Salin ID</button>
+          <button class="abtn" data-act="share">Bagikan</button>
+        </div>
+        <a class="btn block" target="_blank" rel="noopener noreferrer" href="${esc(itemUrl(d))}">Buka di Roblox ${ic("ext")}</a>
       </div>`;
+    updateFavUI();
+    sheet.querySelector(".x").focus();
   } catch (e){
+    if (my !== detailTicket) return;
     sheet.querySelector(".dby").textContent = "Gagal memuat detail: " + e.message;
   }
 }
-grid.addEventListener("click", e => {
-  const c = e.target.closest(".card");
-  if (!c) return;
-  e.preventDefault();
-  openDetail(c.dataset.id);
+sheet.addEventListener("click", async e => {
+  if (e.target.closest("[data-close]")) return closeDetail();
+  if (e.target.closest("[data-fav]")){ if (curItem) toggleFav(curItem); return; }
+  const a = e.target.closest("[data-act]"); if (!a || !curItem) return;
+  if (a.dataset.act === "copy") toast(await copyText(String(curItem.id)) ? "ID item disalin" : "Gagal menyalin");
+  if (a.dataset.act === "share"){
+    const url = location.href.split("#")[0] + "#item=" + curItem.id;
+    if (navigator.share){ try { await navigator.share({ title: curItem.name, url }); return; } catch(err){ if (err.name === "AbortError") return; } }
+    toast(await copyText(url) ? "Tautan disalin" : "Gagal menyalin");
+  }
 });
 
-document.querySelectorAll(".tab").forEach(t => t.onclick = () => {
-  document.querySelectorAll(".tab").forEach(x => x.classList.remove("on"));
-  t.classList.add("on");
-  mode = t.dataset.m;
-  loadSeen();
+/* ====== AKUN: TAMU atau LOGIN ROBLOX (OAuth resmi, tanpa kata sandi) ====== */
+async function loadAuth(){
+  try {
+    const r = await fetch("/api/auth/me", { credentials: "same-origin" });
+    if (!(r.headers.get("content-type") || "").includes("json")) throw new Error("tidak ada API");
+    const j = await r.json();
+    auth = { available: true, configured: !!j.configured, user: j.user || null };
+  } catch (e){ auth = { available: false, configured: false, user: null }; }
+}
+const initial = s => (String(s || "?").trim()[0] || "?").toUpperCase();
+function pfp(u, size){
+  const p = safeUrl(u.picture);
+  const ini = initial(u.displayName || u.username);
+  return `<span class="pfp ${size || ""}">${p ? `<img src="${p}" data-i="${esc(ini)}" alt="" referrerpolicy="no-referrer">` : esc(ini)}</span>`;
+}
+function renderAccount(){
+  const u = auth.user, side = $("#acct"), mob = $("#acct2");
+  if (u){
+    side.innerHTML = `${pfp(u)}<span class="at"><b>${esc(u.displayName)}</b><small>@${esc(u.username)}</small></span>`;
+    mob.innerHTML = pfp(u, "sm"); mob.setAttribute("aria-label", "Akun: " + u.displayName);
+  } else {
+    side.innerHTML = `<span class="pfp">${ic("user")}</span><span class="at"><b>Tamu</b><small>Masuk dengan Roblox</small></span>`;
+    mob.innerHTML = ic("user"); mob.setAttribute("aria-label", "Masuk atau lanjut sebagai tamu");
+  }
+  $("#avme").hidden = !u;
+}
+function renderAccess(){
+  const u = auth.user;
+  const close = `<button class="x" data-close aria-label="Tutup">${ic("x")}</button>`;
+  if (u){
+    asheet.innerHTML = `${close}<div class="adlg">
+      <div class="eyebrow">Akun</div>
+      <div class="who">${pfp(u, "lg")}<div><b>${esc(u.displayName)}</b><small>@${esc(u.username)} · ID ${esc(u.id)}</small></div></div>
+      <p class="lead">Kamu masuk lewat Roblox. Di Cek Avatar kamu bisa langsung melihat avatarmu sendiri.</p>
+      <button class="btn block" data-act="myavatar">Cek avatar saya</button>
+      ${isNum(u.id) ? `<a class="btn ghost block" target="_blank" rel="noopener noreferrer" href="https://www.roblox.com/users/${esc(u.id)}/profile">Profil Roblox ${ic("ext")}</a>` : ""}
+      <button class="btn ghost block" data-act="logout">Keluar</button>
+    </div>`;
+    return;
+  }
+  const can = auth.available && auth.configured;
+  asheet.innerHTML = `${close}<div class="adlg">
+    <div class="eyebrow">Akses</div>
+    <h2>Masuk atau lanjut sebagai tamu</h2>
+    <p class="lead">Semua fitur tetap bisa dipakai tanpa login. Masuk dengan akun Roblox agar avatarmu bisa dicek dengan satu klik.</p>
+    ${accessErr ? `<div class="note err" role="alert">${esc(accessErr)}</div>` : ""}
+    ${can ? `<a class="btn block" id="loginbtn" href="/api/auth/login?return=/">Masuk dengan Roblox</a>
+             <button class="btn ghost block" data-act="guest">Lanjut sebagai tamu</button>`
+          : `<button class="btn ghost block" id="loginbtn" disabled>Masuk dengan Roblox</button>
+             <div class="note">${auth.available ? "Login Roblox belum diaktifkan di server ini." : "Login butuh server. Tidak tersedia di mode demo."} Kamu tetap bisa lanjut sebagai tamu.</div>
+             <button class="btn block" data-act="guest">Lanjut sebagai tamu</button>`}
+    <ul class="fine">
+      <li>Login lewat halaman resmi Roblox. Kata sandimu tidak pernah diketik di situs ini.</li>
+      <li>Yang dibaca hanya ID, username, nama tampilan, dan foto profil publik.</li>
+    </ul>
+  </div>`;
+}
+let accessTrigger = null;
+function openAccess(){
+  accessTrigger = document.activeElement;
+  renderAccess(); aov.classList.add("on"); lockScroll();
+  const f = asheet.querySelector("#loginbtn:not([disabled])") || asheet.querySelector("[data-act]");
+  if (f) f.focus();
+}
+function closeAccess(persistGuest){
+  aov.classList.remove("on"); unlockScroll(); accessErr = "";
+  if (persistGuest && !auth.user) store.set("entry", "guest");
+  if (accessTrigger && accessTrigger !== document.body && document.contains(accessTrigger)) accessTrigger.focus();
+  accessTrigger = null;
+}
+async function logout(){
+  let ok = false;
+  try { ok = (await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" })).ok; } catch(e){}
+  if (!ok) return toast("Gagal keluar. Coba lagi.");
+  auth.user = null; store.set("entry", "guest");
+  renderAccount(); closeAccess(false); toast("Kamu sudah keluar");
+}
+aov.addEventListener("click", async e => {
+  if (e.target === aov || e.target.closest("[data-close]")) return closeAccess(true);
+  const a = e.target.closest("[data-act]"); if (!a) return;
+  if (a.dataset.act === "guest") closeAccess(true);
+  if (a.dataset.act === "logout") await logout();
+  if (a.dataset.act === "myavatar" && auth.user){ closeAccess(false); gotoAvatar({ userId: auth.user.id }); }
+});
+$("#acct").onclick = openAccess;
+$("#acct2").onclick = openAccess;
+
+/* ====== CEK AVATAR ====== */
+function remember(name){
+  recent = [name, ...recent.filter(n => String(n).toLowerCase() !== name.toLowerCase())].slice(0, 6);
+  store.set("recent_av", recent); renderRecent();
+}
+function renderRecent(){
+  const el = $("#avrecent"), list = recent.filter(n => NICK_RE.test(String(n)));
+  el.hidden = !list.length;
+  el.innerHTML = list.length
+    ? `<span>Terakhir dicek</span>${list.map(n => `<button class="chip" type="button" data-av="${esc(n)}">${esc(n)}</button>`).join("")}<button class="chip plain" type="button" data-avclear>Hapus riwayat</button>`
+    : "";
+}
+$("#avrecent").addEventListener("click", e => {
+  const b = e.target.closest("[data-av]");
+  if (b) return checkAvatar(b.dataset.av);
+  if (e.target.closest("[data-avclear]")){ recent = []; store.set("recent_av", recent); renderRecent(); }
+});
+
+const prepAvatar = j => ({ ...j, items: (j.items || []).map(norm), counts: j.counts || { total: 0, limited: 0, ugc: 0, roblox: 0, extra: 0 } });
+
+async function checkAvatar(arg){
+  const my = ++av.ticket;
+  clearTimeout(av.timer); av.retrying = false; av.retried = false;
+  let params, shown;
+  if (arg && typeof arg === "object"){ params = { userId: String(arg.userId) }; shown = auth.user ? auth.user.username : ""; }
+  else {
+    shown = String(arg == null ? "" : arg).trim().replace(/^@/, "");
+    if (!NICK_RE.test(shown)){
+      $("#avq").value = shown; av.q = shown; av.data = null; av.loading = false; av.params = null;
+      av.err = Object.assign(new Error("Nickname harus 3–20 karakter: huruf, angka, atau garis bawah (_)."), { status: 400 });
+      renderAvatar(); return;
+    }
+    params = { username: shown };
+  }
+  $("#avq").value = shown; av.q = shown; av.params = params;
+  av.loading = true; av.err = null; av.data = null; av.filter = "all";
+  renderAvatar();
+  let j = null, err = null;
+  try { j = await api("/api/avatar", params); } catch (e){ err = e; }
+  if (my !== av.ticket) return;
+  av.loading = false;
+  if (err){ av.err = err; renderAvatar(); return; }
+  av.data = prepAvatar(j); av.q = j.user.name; $("#avq").value = j.user.name;
+  remember(j.user.name);
+  if (page === "avatar") setHash("avatar=" + j.user.name);
+  // Roblox kadang membatasi permintaan: info harga/Limited belum lengkap -> coba lagi sekali otomatis
+  if (av.data.partial){ av.retried = true; av.retrying = true; av.timer = setTimeout(() => reloadAvatar(my), 5200); }
+  renderAvatar();
+}
+async function reloadAvatar(my){
+  if (my !== av.ticket || !av.data || !av.params) return;
+  av.retrying = true; renderAvatar();
+  try {
+    const j = await api("/api/avatar", av.params);
+    if (my !== av.ticket) return;
+    av.data = prepAvatar(j);
+  } catch (e){ if (my !== av.ticket) return; }
+  av.retrying = false; renderAvatar(); updateFavUI();
+}
+
+function profileHTML(d){
+  const u = d.user, c = d.counts, img = safeUrl(u.avatarUrl);
+  return `<aside class="prof">
+    <div class="pimg">${img ? `<img src="${img}" alt="Avatar ${esc(u.displayName)}">` : ic("user")}</div>
+    <div class="pinfo">
+      <div>
+        <div class="pname">${esc(u.displayName)}${u.verified ? ic("check", "vf") : ""}</div>
+        <div class="puser">@${esc(u.name)} · ID ${esc(u.id)}</div>
+      </div>
+      <div class="pmeta">
+        <div><small>Bergabung</small><b>${esc(fmtDay(u.created))}</b></div>
+        <div><small>Tipe avatar</small><b>${esc(u.avatarType || "-")}</b></div>
+        <div><small>Item dipakai</small><b>${c.total}</b></div>
+        <div><small>Limited / UGC</small><b>${c.limited} / ${c.ugc}</b></div>
+      </div>
+      <div class="pbtns">
+        ${isNum(u.id) ? `<a class="btn ghost" target="_blank" rel="noopener noreferrer" href="https://www.roblox.com/users/${esc(u.id)}/profile">Profil Roblox ${ic("ext")}</a>` : ""}
+        <button class="btn ghost" data-avdo="share">Salin tautan hasil</button>
+      </div>
+    </div>
+  </aside>`;
+}
+function listHTML(d){
+  const c = d.counts, f = av.filter;
+  const items = d.items.filter(i => i.group === "item"), extra = d.items.filter(i => i.group !== "item");
+  const shown = items.filter(i => f === "all" ? true : f === "limited" ? isLimited(i) : f === "ugc" ? isUgc(i) : i.creatorId === 1);
+  const seg = [["all", "Semua", c.total], ["limited", "Limited", c.limited], ["ugc", "UGC", c.ugc], ["roblox", "Roblox", c.roblox]];
+  const partial = d.partial
+    ? `<div class="note">${av.retrying
+        ? `<span class="ring"></span><span>Melengkapi info harga dan status Limited…</span>`
+        : `<span>Sebagian info (harga, Limited/UGC, gambar) belum termuat karena Roblox membatasi permintaan.</span><button class="btn ghost sm" data-avdo="reload">Muat ulang</button>`}</div>`
+    : "";
+  return `<div class="plist">
+    ${partial}
+    <div class="listhead">
+      <div class="gh">Sedang dipakai · ${c.total} item</div>
+      <div class="seg" role="group" aria-label="Filter item">${seg.map(([k, l, n]) =>
+        `<button type="button" data-seg="${k}" aria-pressed="${f === k}" ${n === 0 && k !== "all" ? "disabled" : ""}>${l}<em>${n}</em></button>`).join("")}</div>
+    </div>
+    ${shown.length ? `<div class="grid sm">${shown.map(i => card(i, { plain: true })).join("")}</div>`
+      : `<div class="msg">${items.length ? "Tidak ada item di kategori ini." : "Avatar ini tidak memakai item apa pun."}</div>`}
+    ${extra.length ? `<details class="extra" ${av.extraOpen ? "open" : ""}><summary>Animasi dan bagian tubuh · ${extra.length}</summary><div class="grid sm">${extra.map(i => card(i, { plain: true })).join("")}</div></details>` : ""}
+  </div>`;
+}
+function renderAvatar(){
+  if (av.loading){
+    avout.innerHTML = `<div class="loadbox" role="status"><div class="dots" aria-hidden="true"><i></i><i></i><i></i></div><span>Mengambil data avatar</span></div>`;
+    return;
+  }
+  if (av.err){
+    const st = av.err.status, nf = st === 404 && /tidak ditemukan/i.test(av.err.message);
+    avout.innerHTML = `<div class="msg" role="alert">${esc(av.err.message)}${nf ? `<br><small>Pakai username (bukan nama tampilan) dan periksa ejaannya.</small>` : ""}${st === 404 || st === 400 ? "" : `<br><button class="btn ghost sm" data-avdo="retry">Coba lagi</button>`}</div>`;
+    return;
+  }
+  const d = av.data;
+  if (!d){ avout.innerHTML = `<div class="msg">Masukkan nickname Roblox di atas untuk melihat item yang sedang dipakai avatarnya.</div>`; return; }
+  avout.innerHTML = `<div class="avres">${profileHTML(d)}${listHTML(d)}</div>`;
+  updateFavUI();
+}
+avout.addEventListener("toggle", e => { if (e.target.matches && e.target.matches("details.extra")) av.extraOpen = e.target.open; }, true);
+avout.addEventListener("click", async e => {
+  const s = e.target.closest("[data-seg]");
+  if (s){ av.filter = s.dataset.seg; renderAvatar(); return; }
+  const a = e.target.closest("[data-avdo]");
+  if (a){
+    const k = a.dataset.avdo;
+    if (k === "retry" && av.params) checkAvatar(av.params.userId ? { userId: av.params.userId } : av.params.username);
+    if (k === "reload") reloadAvatar(av.ticket);
+    if (k === "share" && av.data){
+      const url = location.href.split("#")[0] + "#avatar=" + av.data.user.name;
+      toast(await copyText(url) ? "Tautan disalin" : "Gagal menyalin");
+    }
+    return;
+  }
+  onCardClick(e);
+});
+$("#avform").addEventListener("submit", e => { e.preventDefault(); checkAvatar($("#avq").value); });
+$("#avme").onclick = () => { if (auth.user) checkAvatar({ userId: auth.user.id }); };
+
+/* ====== SCROLL KE ATAS ====== */
+const topBtn = $("#top");
+addEventListener("scroll", () => topBtn.classList.toggle("on", scrollY > 700), { passive: true });
+topBtn.onclick = () => scrollTo({ top: 0, behavior: "smooth" });
+
+/* ====== DATA CONTOH (hanya saat API tidak tersedia & DEMO_FALLBACK = true) ====== */
+const DEMO = { items: null, seq: 0 };
+const ADJ = ["Neon","Void","Golden","Cyber","Pixel","Lava","Sakura","Galaxy","Frost","Retro","Toxic","Batik"];
+const NOUN = ["Crown","Shades","Wings","Halo","Horns","Visor"];
+const MAKERS = ["StudioKopi","NusaLabs","Aksara","BatikBlox","Pixelwarung","JakartaDev","GarudaUGC"];
+function demoThumb(k){
+  const n = Math.floor(k / 12) % 6, l = 22 + (k * 7) % 14, fill = `hsl(0 0% ${70 + (k * 5) % 22}%)`;
+  const mirror = p => `<g transform="translate(200 0) scale(-1 1)">${p}</g>`;
+  const wing = `<path d="M100 105 C75 45 25 50 20 55 C28 90 40 120 70 138 C55 140 45 150 42 152 C80 172 102 150 100 120 Z"/>`;
+  const horn = `<path d="M62 150 C40 105 48 62 78 38 C74 82 92 104 92 150 Z"/>`;
+  const shapes = [
+    `<path d="M40 140 L40 70 L80 105 L100 55 L120 105 L160 70 L160 140 Z"/><rect x="40" y="146" width="120" height="14" rx="4"/>`,
+    `<rect x="26" y="80" width="64" height="44" rx="15"/><rect x="110" y="80" width="64" height="44" rx="15"/><rect x="88" y="94" width="24" height="8"/>`,
+    wing + mirror(wing),
+    `<ellipse cx="100" cy="100" rx="62" ry="24" fill="none" stroke="${fill}" stroke-width="14"/>`,
+    horn + mirror(horn),
+    `<path d="M22 86 Q100 52 178 86 L166 132 Q100 152 34 132 Z"/>`
+  ];
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(0 0% ${l + 12}%)"/><stop offset="1" stop-color="hsl(0 0% ${l - 8}%)"/></linearGradient></defs><rect width="200" height="200" fill="url(#g)"/><g fill="${fill}" stroke="rgba(255,255,255,.4)" stroke-width="3" stroke-linejoin="round">${shapes[n]}</g></svg>`;
+  return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+}
+const DEMO_AVATAR_IMG = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" fill="#262626"/><g fill="#8c8c8c"><circle cx="100" cy="72" r="27"/><path d="M52 170c0-31 20-52 48-52s48 21 48 52z"/></g></svg>`);
+function demoMake(k, ms){
+  const kind = ["limited","ugc-limited","ugc-limited","ugc"][k % 4];
+  const r = ((k * 9301 + 49297) % 233280) / 233280;
+  const it = { id: 14200000 + k * 137, kind, name: `${ADJ[k % 12]} ${NOUN[Math.floor(k / 12) % 6]}`,
+    creator: kind === "limited" ? "Roblox" : MAKERS[k % MAKERS.length], creatorId: kind === "limited" ? 1 : 100 + (k % 7), verified: kind === "limited" || k % 5 === 0,
+    thumb: demoThumb(k), restrictions: [], price: null, created: new Date(ms).toISOString() };
+  if (kind === "limited"){
+    it.restrictions = [k % 8 === 0 ? "LimitedUnique" : "Limited"];
+    it.lowestPrice = Math.round(300 + r * 9000); it.priceStatus = "Hanya reseller";
+  } else if (kind === "ugc-limited"){
+    it.restrictions = ["LimitedUnique"]; it.price = Math.round((50 + r * 1950) / 10) * 10;
+    it.total = [500, 1000, 2500, 5000][k % 4]; it.stock = Math.max(1, Math.round(it.total * (0.03 + r * 0.9)));
+  } else {
+    it.price = k % 6 === 3 ? 0 : Math.round(20 + r * 480);
+    if (k % 9 === 4){ it.price = null; it.priceStatus = "Offsale"; }
+  }
+  return it;
+}
+function demoInit(){
+  if (DEMO.items) return;
+  const now = Date.now();
+  DEMO.items = Array.from({ length: 72 }, (_, k) => demoMake(k, now - (k * 9 + 2) * 60000));
+}
+function demoAvatar(p){
+  const name = String(p.username || "demo_user");
+  if (/^(tidakada|notfound)/i.test(name)){ const e = new Error("Nickname tidak ditemukan"); e.status = 404; throw e; }
+  demoInit();
+  let h = 0; for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const base = h % 40, labels = ["Aksesori Rambut","Aksesori Wajah","Aksesori Punggung","Aksesori Leher","Topi","Kemeja","Celana","Aksesori Bahu"];
+  const items = labels.map((typeLabel, n) => {
+    const it = demoMake(base + n, Date.now() - (n + 1) * 20 * 86400000);
+    return { ...it, itemType: "Asset", typeLabel, group: "item", listed: true, creatorId: it.kind === "limited" ? 1 : 100 + ((base + n) % 7) };
+  });
+  const anim = ["Run","Walk","Idle"].map((a, n) => ({ id: 2510230574 + n, itemType: "Asset", name: "Rthro " + a, creator: "Roblox", creatorId: 1, verified: true,
+    restrictions: [], price: null, priceStatus: "OffSale", thumb: demoThumb(60 + n), typeLabel: a + " Animation", group: "anim", listed: true }));
+  const n = items.map(norm);
+  return { user: { id: 1000 + base, name, displayName: name, verified: base % 3 === 0, created: "2019-05-14T08:00:00Z", avatarType: "R15", avatarUrl: DEMO_AVATAR_IMG, profileUrl: "https://www.roblox.com/" },
+    items: [...items, ...anim], partial: false,
+    counts: { total: items.length, limited: n.filter(isLimited).length, ugc: n.filter(isUgc).length, roblox: n.filter(i => i.creatorId === 1).length, extra: anim.length } };
+}
+async function demoApi(path, p, opts){
+  await sleep(260); demoInit();
+  if (path === "/api/avatar") return demoAvatar(p);
+  if (path === "/api/item"){
+    const it = DEMO.items.find(x => String(x.id) === String(p.id));
+    if (!it) throw new Error("Item tidak ditemukan");
+    const r = ((it.id * 7) % 1000) / 1000;
+    return { id: it.id, name: it.name, creator: it.creator, creatorId: 1, creatorType: "User", verified: it.verified,
+      type: "Aksesori", sales: Math.round(r * 8000), created: it.created, updated: it.created,
+      description: "Item contoh untuk mode demo CekUGC.\nData asli akan muncul setelah backend terhubung.",
+      limited: it.restrictions.includes("Limited"), limitedUnique: it.restrictions.includes("LimitedUnique"),
+      forSale: it.price != null, price: it.price, remaining: it.stock ?? null, thumb: it.thumb };
+  }
+  if (opts.refresh && Math.random() < 0.5){ // simulasi item baru rilis
+    DEMO.items.unshift(demoMake(100 + DEMO.seq++, Date.now()));
+  }
+  let a = DEMO.items;
+  if (p.mode === "limited") a = a.filter(i => i.restrictions.some(r => LIM.includes(r)));
+  if (p.mode === "ugc") a = a.filter(i => i.kind !== "limited");
+  if (p.keyword){ const q = p.keyword.toLowerCase(); a = a.filter(i => (i.name + " " + i.creator).toLowerCase().includes(q)); }
+  const off = +(p.cursor || 0), size = 24;
+  return { items: a.slice(off, off + size).map(i => ({ ...i })), next: off + size < a.length ? String(off + size) : null };
+}
+
+/* ====== MULAI ====== */
+const splash = $("#splash"), bootT0 = Date.now();
+let booted = false;
+function finishBoot(){
+  if (booted) return; booted = true;
+  renderAccount();
+  setTimeout(() => {                       // loading screen tampil minimal ±0,8 dtk supaya tidak berkedip
+    splash.classList.add("off");
+    setTimeout(() => splash.remove(), 450);
+    afterBoot();
+  }, Math.max(0, 800 - (Date.now() - bootT0)));
+}
+function afterBoot(){
+  const q = new URLSearchParams(location.search), res = q.get("login");
+  if (res){ try { history.replaceState(null, "", location.pathname + location.hash); } catch(e){} }
+  const item = location.hash.match(/^#item=(\d+)/);
+  if (res === "ok"){
+    if (auth.user){
+      store.set("entry", "roblox");
+      toast(`Masuk sebagai ${auth.user.displayName}. Ketuk untuk cek avatarmu`, () => gotoAvatar({ userId: auth.user.id }));
+    } else { accessErr = "Login berhasil, tetapi sesi tidak terbaca. Pastikan cookie diizinkan."; openAccess(); }
+    return;
+  }
+  const errs = { denied: "Login dibatalkan.", failed: "Login gagal. Coba lagi beberapa saat lagi.", unconfigured: "Login Roblox belum diaktifkan di server ini." };
+  if (errs[res]){ accessErr = errs[res]; openAccess(); return; }
+  if (item){ openDetail(item[1]); return; }
+  if (page === "catalog" && !auth.user && !store.get("entry", null)) openAccess(); // kunjungan pertama: pilih tamu / login
+}
+(function boot(){
+  const av0 = location.hash.match(/^#avatar=([A-Za-z0-9_]{3,20})$/);
   firstLoad = seen.size === 0;
-  load();
-});
-let deb;
-$("#q").addEventListener("input", e => { clearTimeout(deb); deb = setTimeout(() => { keyword = e.target.value.trim(); load(); }, 450); });
-moreBtn.onclick = () => load(false);
-
-firstLoad = seen.size === 0;
-load();
-setInterval(() => { if (!keyword && !document.hidden && !ov.classList.contains("on")) load(); }, 60000);
+  updateFavUI(); renderRecent(); renderAccount(); setHeader(); syncNav();
+  const tasks = [loadAuth()];
+  if (av0){ showPage("avatar"); tasks.push(checkAvatar(av0[1])); }
+  else tasks.push(hardLoad());
+  Promise.allSettled(tasks).then(finishBoot);
+  setTimeout(finishBoot, 8000);            // pengaman: loading screen tidak boleh menggantung
+})();
 </script>
 </body>
 </html>
